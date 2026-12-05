@@ -21,7 +21,7 @@ cat > $IN/param_list.yaml <<EOF
   input_evaluation: $IN/norman/evaluation.h5ad
   input_evaluation_de: $IN/norman/evaluation_de.h5ad
   input_evaluation_sc: $IN/norman/evaluation_sc.h5ad
-  input_ws_background: $IN/norman/ws_background.csv
+  input_tf_all: resources_test/grn_benchmark/prior/tf_all.csv
 EOF
 
 nextflow run . \

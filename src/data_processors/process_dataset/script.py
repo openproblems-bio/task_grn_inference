@@ -1,4 +1,5 @@
-import shutil
+import os
+import sys
 import numpy as np
 import pandas as pd
 import anndata as ad
@@ -12,7 +13,7 @@ par = {
     'input_evaluation': 'resources_test/grn_benchmark/evaluation_data/op_bulk.h5ad',
     'input_evaluation_de': None,
     'input_evaluation_sc': None,
-    'input_ws_background': None,
+    'input_tf_all': 'resources_test/grn_benchmark/prior/tf_all.csv',
     'metric_ids': None,
     'output_train': 'output/op/train.h5ad',
     'output_train_atac': 'output/op/train_atac.h5ad',
@@ -21,7 +22,10 @@ par = {
     'output_solution_sc': None,
     'output_ws_background': None,
 }
+meta = {'resources_dir': 'src/data_processors/process_dataset', 'cpus': None}
 ## VIASH END
+sys.path.append(meta['resources_dir'])
+from helper import ws_background
 
 # Applicable metrics per dataset (copied from the legacy src/utils/config.py)
 DATASETS_METRICS = {
@@ -94,8 +98,15 @@ build(ad.read_h5ad(par['input_evaluation']), dataset_id, with_counts=False,
 
 if par.get('input_evaluation_sc') and par.get('output_solution_sc'):
     print('>> solution (sc)', flush=True)
-    build(ad.read_h5ad(par['input_evaluation_sc']), dataset_id, with_counts=False).write_h5ad(
-        par['output_solution_sc'], compression='gzip')
+    solution_sc = build(ad.read_h5ad(par['input_evaluation_sc']), dataset_id, with_counts=False)
+    solution_sc.write_h5ad(par['output_solution_sc'], compression='gzip')
+
+    if par.get('output_ws_background'):
+        print('>> ws background', flush=True)
+        assert par.get('input_tf_all'), '--input_tf_all is needed for the WS background'
+        ws_background(solution_sc, np.loadtxt(par['input_tf_all'], dtype=str),
+                      num_workers=meta.get('cpus') or len(os.sched_getaffinity(0))
+                      ).to_csv(par['output_ws_background'], index=False)
 
 if par.get('input_evaluation_de') and par.get('output_solution_de'):
     print('>> solution (DE)', flush=True)
@@ -103,7 +114,3 @@ if par.get('input_evaluation_de') and par.get('output_solution_de'):
     de.uns['dataset_id'] = dataset_id
     de.uns.setdefault('normalization_id', 'lognorm')
     de.write_h5ad(par['output_solution_de'], compression='gzip')
-
-if par.get('input_ws_background') and par.get('output_ws_background'):
-    print('>> ws background', flush=True)
-    shutil.copy(par['input_ws_background'], par['output_ws_background'])

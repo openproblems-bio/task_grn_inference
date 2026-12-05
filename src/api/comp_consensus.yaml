@@ -21,6 +21,11 @@ arguments:
     __merge__: file_tf_all.yaml
     required: true
     direction: input
+  - name: --input_solution
+    __merge__: file_solution.yaml
+    required: true
+    direction: input
+    description: The WS consensus only covers the TFs listed in `obs['perturbation']`.
   - name: --output_regulators_consensus
     __merge__: file_consensus.yaml
     required: true
@@ -28,7 +33,7 @@ arguments:
   - name: --output_ws_consensus
     __merge__: file_consensus.yaml
     example: resources_test/task_grn_inference/norman/ws_consensus.csv
-    required: false
+    required: false # only for datasets with ws_distance in the solution's uns['metric_ids']
     direction: output
   - name: --num_workers
     type: integer

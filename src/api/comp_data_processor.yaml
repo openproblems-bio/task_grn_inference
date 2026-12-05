@@ -32,10 +32,11 @@ arguments:
     type: file
     required: false
     direction: input
-  - name: --input_ws_background
+  - name: --input_tf_all
     type: file
     required: false
     direction: input
+    description: TF list, needed to compute the WS background.
   - name: --output_train
     __merge__: file_train.yaml
     required: true

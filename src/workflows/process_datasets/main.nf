@@ -20,7 +20,7 @@ workflow run_wf {
         input_evaluation: "input_evaluation",
         input_evaluation_de: "input_evaluation_de",
         input_evaluation_sc: "input_evaluation_sc",
-        input_ws_background: "input_ws_background"
+        input_tf_all: "input_tf_all"
       ],
       toState: [
         output_train: "output_train",
@@ -37,8 +37,7 @@ workflow run_wf {
       def keys = ["output_train", "output_solution"]
       if (state.input_atac) keys += "output_train_atac"
       if (state.input_evaluation_de) keys += "output_solution_de"
-      if (state.input_evaluation_sc) keys += "output_solution_sc"
-      if (state.input_ws_background) keys += "output_ws_background"
+      if (state.input_evaluation_sc) keys += ["output_solution_sc", "output_ws_background"]
       state.subMap(keys)
     }
 

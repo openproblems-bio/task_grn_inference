@@ -9,6 +9,7 @@ arguments:
 resources:
   - type: python_script
     path: script.py
+  - path: helper.py
 engines:
   - type: docker
     image: ghcr.io/openproblems-bio/base_python:1.0.4
@@ -20,4 +21,4 @@ runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [highmem, midcpu, midtime]
+      label: [highmem, highcpu, hightime]

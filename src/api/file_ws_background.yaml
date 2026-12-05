@@ -5,3 +5,7 @@ summary: "Background Wasserstein distances for all TF-target pairs (columns: sou
 info:
   format:
     type: csv
+    columns:
+      - {type: string, name: source, description: "Perturbed TF", required: true}
+      - {type: string, name: target, description: "Gene", required: true}
+      - {type: double, name: ws_distance, description: "Wasserstein distance between control and perturbed cells", required: true}
