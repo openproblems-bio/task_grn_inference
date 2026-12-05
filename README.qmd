@@ -95,11 +95,11 @@ flowchart TB
   file_tf_all---comp_consensus
   file_tf_all-.-comp_metric
   comp_data_processor-->file_train
-  comp_data_processor.->file_train_atac
+  comp_data_processor-.->file_train_atac
   comp_data_processor-->file_solution
-  comp_data_processor.->file_solution_de
-  comp_data_processor.->file_solution_sc
-  comp_data_processor.->file_ws_background
+  comp_data_processor-.->file_solution_de
+  comp_data_processor-.->file_solution_sc
+  comp_data_processor-.->file_ws_background
   file_train---comp_method
   file_train---comp_control_method
   file_train---comp_consensus
@@ -116,7 +116,7 @@ flowchart TB
   file_prediction---comp_consensus
   file_prediction---comp_metric
   comp_consensus-->file_consensus
-  comp_consensus.->file_ws_consensus
+  comp_consensus-.->file_ws_consensus
   file_consensus-.-comp_metric
   file_ws_consensus-.-comp_metric
   comp_metric-->file_score
