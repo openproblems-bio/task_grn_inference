@@ -59,6 +59,7 @@ resources:
 
 
 engines:
+  - type: native
   - type: docker
     image: ghcr.io/openproblems-bio/base_python:1.0.4
     __merge__: /src/api/base_requirements.yaml
