@@ -39,10 +39,12 @@ if [ -z "$DATASET" ]; then
 fi
 
 models_dir="resources/results/benchmark/$DATASET"
-models=("pearson_corr" "positive_control" "portia" "ppcor" "scenic" "scprint" "grnboost" "scenicplus" "scglue" "granie" "figr" "celloracle" "scgpt" "geneformer" "spearman_corr")
 python src/utils/config.py
 source src/utils/config.env
+# positive_control and negative_control are left out of the consensus: they are not inference
+# methods and would shift the link counts every method is scored against.
 METHODS=(${METHODS//,/ })
+METHODS=($(printf '%s\n' "${METHODS[@]}" | grep -vxE 'positive_control|negative_control'))
 
 predictions=()
 for model in "${METHODS[@]}"; do
@@ -70,7 +72,7 @@ for dataset in "${datasets[@]}"; do
     
     python src/metrics/regression/consensus/script.py \
         --dataset "$dataset" \
-        --regulators_consensus "resources/grn_benchmark/prior/regulators_consensus_${dataset}.json" \
+        --regulators_consensus "resources/grn_benchmark/prior/regulators_consensus_${dataset}.csv" \
         --evaluation_data "resources/grn_benchmark/inference_data/${dataset}_rna.h5ad" \
         --predictions "${predictions[@]}"
 done

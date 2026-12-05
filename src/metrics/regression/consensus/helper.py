@@ -1,6 +1,5 @@
 
 import os
-import json
 import anndata
 import pandas as pd
 import anndata as ad
@@ -40,10 +39,9 @@ def main(par):
         n_tfs[theta] = np.round(np.quantile(np.sum(grns != 0, axis=1), theta, axis=0)).astype(int)
 
     # Store results
-    results = {}
-    for i, gene_name in enumerate(gene_names):
-        results[gene_name] = {theta: int(n_tfs[theta][i]) for theta in thetas}
-    with open(par['regulators_consensus'], 'w') as f:
-        json.dump(results, f)
+    results = pd.DataFrame(
+        [(gene_name, theta, int(n_tfs[theta][i])) for i, gene_name in enumerate(gene_names) for theta in thetas],
+        columns=['gene', 'theta', 'value'])
+    results.to_csv(par['regulators_consensus'], index=False)
         
     return results

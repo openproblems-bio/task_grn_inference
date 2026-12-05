@@ -1,4 +1,4 @@
-__merge__: ../../api/comp_metric.yaml
+__merge__: ../../api/legacy_comp_metric.yaml
 
 
 name: ws_distance
@@ -57,6 +57,7 @@ resources:
   - path: helper.py
   
 engines:
+  - type: native
   - type: docker
     image: ghcr.io/openproblems-bio/base_python:1.0.4
     __merge__: /src/api/base_requirements.yaml

@@ -1,0 +1,11 @@
+type: file
+example: resources_test/task_grn_inference/norman/regulators_consensus.csv
+label: Consensus
+summary: Per-gene link counts across methods (regulators per target, or edges per TF for WS distance).
+info:
+  format:
+    type: csv
+    columns:
+      - {type: string, name: gene, description: "Gene name", required: true}
+      - {type: double, name: theta, description: "Quantile across methods", required: true}
+      - {type: integer, name: value, description: "Number of links", required: true}

@@ -37,11 +37,11 @@ def main(par):
     consensus = []
     for tf, row in edges_count.iterrows():
         row_nozero = row[row!=0] 
-        consensus.append({'source':tf, 'theta': 0.25, 'value':int(np.quantile(row_nozero, 0.25))})
-        consensus.append({'source':tf, 'theta': 0.75, 'value':int(np.quantile(row_nozero, 0.75))})
+        consensus.append({'gene':tf, 'theta': 0.25, 'value':int(np.quantile(row_nozero, 0.25))})
+        consensus.append({'gene':tf, 'theta': 0.75, 'value':int(np.quantile(row_nozero, 0.75))})
     consensus = pd.DataFrame(consensus)
     # - save 
     print('saving the consensus to ', par['ws_consensus'])
-    consensus.to_csv(par['ws_consensus'])
+    consensus.to_csv(par['ws_consensus'], index=False)
 
     return consensus

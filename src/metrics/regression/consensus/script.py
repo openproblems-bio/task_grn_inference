@@ -1,5 +1,4 @@
 import os
-import json
 
 import anndata
 import pandas as pd

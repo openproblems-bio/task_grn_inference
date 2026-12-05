@@ -1,0 +1,11 @@
+type: file
+example: resources_test/task_grn_inference/norman/ws_background.csv
+label: WS distance background
+summary: "Background Wasserstein distances for all TF-target pairs (columns: source, target, ws_distance). Independent of predictions."
+info:
+  format:
+    type: csv
+    columns:
+      - {type: string, name: source, description: "Perturbed TF", required: true}
+      - {type: string, name: target, description: "Gene", required: true}
+      - {type: double, name: ws_distance, description: "Wasserstein distance between control and perturbed cells", required: true}

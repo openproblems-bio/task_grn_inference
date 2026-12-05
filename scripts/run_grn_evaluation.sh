@@ -140,7 +140,7 @@ append_entry() {
     metric_ids: ${metric_ids}
     evaluation_data: ${resources_dir}/grn_benchmark/evaluation_data/${dataset}_bulk.h5ad
     tf_all: ${resources_dir}/grn_benchmark/prior/tf_all.csv
-    regulators_consensus: ${resources_dir}/grn_benchmark/prior/regulators_consensus_${dataset}.json
+    regulators_consensus: ${resources_dir}/grn_benchmark/prior/regulators_consensus_${dataset}.csv
     prediction: ${prediction}
     num_workers: ${num_workers}
     apply_tf: ${apply_tf}

@@ -14,10 +14,10 @@ def main(par):
     
     assert prediction.shape[0]>0, 'No links found in the network'
     
-    consensus = pd.read_csv(par['ws_consensus']) #  ['source', 'theta', 'value']
+    consensus = pd.read_csv(par['ws_consensus']) #  ['gene', 'theta', 'value']
     background_distance = pd.read_csv(par['ws_distance_background']) # ['source', 'target', 'ws_distance']
     background_tfs = background_distance['source'].unique()
-    consensus_tfs = consensus['source'].unique()
+    consensus_tfs = consensus['gene'].unique()
     consensus_tfs_common = np.intersect1d(consensus_tfs, background_tfs) # only keep tfs that are in the background distance
     print('Number of tfs in the consensus:', len(consensus_tfs), 
           ', Number of tfs in the background distance:', len(background_tfs),
@@ -58,7 +58,7 @@ def main(par):
         for tf in tqdm(consensus_tfs_common, desc='Processing tfs', leave=False):
             # - get the background distance for the given tf
             background_distance_tf = background_distance[background_distance['source']==tf]
-            n_edges = consensus_theta[consensus_theta['source'] == tf]['value'].values[0]
+            n_edges = consensus_theta[consensus_theta['gene'] == tf]['value'].values[0]
             if tf in prediction_tfs:             
                 # - subset the prediction to the given tf: choose the top edges based on n_edges
                 prediction_tf = prediction[prediction['source']==tf]

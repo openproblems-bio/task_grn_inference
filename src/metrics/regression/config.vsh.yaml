@@ -1,4 +1,4 @@
-__merge__: ../../api/comp_metric.yaml
+__merge__: ../../api/legacy_comp_metric.yaml
 
 name: regression
 namespace: "metrics"
@@ -42,7 +42,7 @@ arguments:
     direction: input
     must_exist: false
     required: false
-    example: resources_test/grn_benchmark/prior/regulators_consensus_op.json
+    example: resources_test/grn_benchmark/prior/regulators_consensus_op.csv
   - name: --reg_type
     type: string
     direction: input
@@ -59,6 +59,7 @@ resources:
 
 
 engines:
+  - type: native
   - type: docker
     image: ghcr.io/openproblems-bio/base_python:1.0.4
     __merge__: /src/api/base_requirements.yaml

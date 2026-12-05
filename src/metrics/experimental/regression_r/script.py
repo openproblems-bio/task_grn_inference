@@ -8,7 +8,7 @@ import argparse
 par = {
     'prediction': 'resources/results/300BCG/300BCG.pearson_corr.pearson_corr.prediction.h5ad',
     'evaluation_data': 'resources/grn_benchmark/evaluation_data/300BCG_bulk.h5ad',
-    'regulators_consensus': 'resources/grn_benchmark/prior/regulators_consensus_300BCG.json',
+    'regulators_consensus': 'resources/grn_benchmark/prior/regulators_consensus_300BCG.csv',
     'layer': 'lognorm',
     "max_n_links": 50000,
     'reg_type': 'ridge',

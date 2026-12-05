@@ -1,6 +1,5 @@
 from typing import Dict, List, Set, Tuple, Any, Union
 import random
-import json
 
 import tqdm
 import numpy as np
@@ -342,11 +341,11 @@ def main(par: Dict[str, Any]) -> Tuple[pd.DataFrame, pd.DataFrame]:
     prturb_adata = ad.read_h5ad(par['evaluation_data'])
     layer = manage_layer(prturb_adata, par)
     all_gene_names = prturb_adata.var.index.to_numpy()
-    with open(par['regulators_consensus'], 'r') as f:
-        data = json.load(f)
+    data = pd.read_csv(par['regulators_consensus'], dtype={'gene': str}, keep_default_na=False)
+    data = data.pivot(index='gene', columns='theta', values='value')
     
     # Filter genes to only include those in consensus
-    gene_names = np.array([gene for gene in all_gene_names if gene in data])
+    gene_names = np.array([gene for gene in all_gene_names if gene in data.index])
     missing_genes = set(all_gene_names) - set(gene_names)
     
     if len(missing_genes) > 0:
@@ -359,8 +358,8 @@ def main(par: Dict[str, Any]) -> Tuple[pd.DataFrame, pd.DataFrame]:
         
     print(f"Evaluating {len(gene_names)} genes (consensus data available for all)")
     
-    n_features_theta_025 = np.asarray([data[gene_name]['0.25'] for gene_name in gene_names], dtype=int)
-    n_features_theta_075 = np.asarray([data[gene_name]['0.75'] for gene_name in gene_names], dtype=int)
+    n_features_theta_025 = data.loc[gene_names, 0.25].to_numpy(dtype=int)
+    n_features_theta_075 = data.loc[gene_names, 0.75].to_numpy(dtype=int)
     n_genes = len(gene_names)
     
     net = read_prediction(par)
