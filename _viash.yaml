@@ -40,24 +40,26 @@ info:
       path: s3://openproblems-data/resources_test/task_grn_inference/
       dest: resources_test/task_grn_inference
 
-  readme: |
-    ## Installation
-    Install Docker, Java, and Viash using
-    [these instructions](https://openproblems.bio/documentation/fundamentals/requirements).
+  readme:
+    before_description: |
+      * **Article**: [geneRNIB: a living benchmark for gene regulatory network inference](https://www.biorxiv.org/content/10.1101/2025.02.25.640181v1)
+      * **Leaderboard**: [genernib-documentation.readthedocs.io/en/latest/leaderboard.html](https://genernib-documentation.readthedocs.io/en/latest/leaderboard.html)
+      * **Documentation**: [genernib-documentation.readthedocs.io](https://genernib-documentation.readthedocs.io/en/latest/)
+    before_api: |
+      ## Installation
 
-    ```bash
-    git clone --recursive git@github.com:openproblems-bio/task_grn_inference.git
-    ```
+      Install Docker, Java, and Viash using
+      [these instructions](https://openproblems.bio/documentation/fundamentals/requirements).
 
-    Documentation: https://genernib-documentation.readthedocs.io/en/latest/
+      ```bash
+      git clone --recursive git@github.com:openproblems-bio/task_grn_inference.git
+      ```
 
-    Leaderboard: https://genernib-documentation.readthedocs.io/en/latest/leaderboard.html
+      ## Citation
 
-    Article: https://www.biorxiv.org/content/10.1101/2025.02.25.640181v1
+      If you use this framework, please cite:
 
-    If you use this framework, please cite
-
-    ```
+      ```bibtex
       @article{nourisa2025genernib,
         title={geneRNIB: a living benchmark for gene regulatory network inference},
         author={Nourisa, Jalil and Passemiers, Antoine and Stock, Marco and Zeller-Plumhoff, Berit and Cannoodt, Robrecht and Arnold, Christian and Tong, Alexander and Hartford, Jason and Scialdone, Antonio and Moreau, Yves and others},
@@ -66,7 +68,7 @@ info:
         year={2025},
         publisher={Cold Spring Harbor Laboratory}
       }
-    ```
+      ```
 
 authors:
   - name: Jalil Nourisa
