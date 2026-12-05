@@ -46,7 +46,7 @@ for dataset in "${datasets[@]}"; do
         python src/metrics/regression_r/script.py \
             --prediction "$prediction" \
             --evaluation_data "$evaluation_data" \
-            --regulators_consensus "resources/grn_benchmark/prior/regulators_consensus_${dataset}.json" \
+            --regulators_consensus "resources/grn_benchmark/prior/regulators_consensus_${dataset}.csv" \
             --score "$score"
         
         # Extract metrics from the .h5ad and append to CSV

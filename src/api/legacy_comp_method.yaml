@@ -8,15 +8,15 @@ info:
       A method for inferring GRN from expression data.
 arguments:
   - name: --rna
-    __merge__: file_rna_h5ad.yaml
+    __merge__: legacy_file_rna_h5ad.yaml
     required: true
     direction: input
   - name: --atac
-    __merge__: file_atac_h5ad.yaml
+    __merge__: legacy_file_atac_h5ad.yaml
     required: false
     direction: input
   - name: --prediction
-    __merge__: file_prediction_h5ad.yaml
+    __merge__: legacy_file_prediction_h5ad.yaml
     required: false
     direction: output
   - name: --tf_all

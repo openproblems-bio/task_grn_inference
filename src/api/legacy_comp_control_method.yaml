@@ -13,7 +13,7 @@ info:
       aiming to outperform the actual GRN inference methods. 
 arguments:
   - name: --rna
-    __merge__: file_rna_h5ad.yaml
+    __merge__: legacy_file_rna_h5ad.yaml
     required: true
     direction: input
   - name: --rna_all
@@ -23,7 +23,7 @@ arguments:
     direction: input
     example: resources_test/grn_benchmark/evaluation_data/op_bulk.h5ad
   - name: --prediction
-    __merge__: file_prediction_h5ad.yaml
+    __merge__: legacy_file_prediction_h5ad.yaml
     required: false
     direction: output
   - name: --tf_all

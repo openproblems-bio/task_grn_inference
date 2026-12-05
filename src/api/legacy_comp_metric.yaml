@@ -8,23 +8,23 @@ info:
       A metric to evaluate the performance of the inferred GRN
 arguments: 
   - name: --prediction
-    __merge__: file_prediction_h5ad.yaml
+    __merge__: legacy_file_prediction_h5ad.yaml
     required: true
     direction: input
   - name: --evaluation_data
-    __merge__: file_evaluation_bulk_h5ad.yaml
+    __merge__: legacy_file_evaluation_bulk_h5ad.yaml
     required: false
     direction: input
   - name: --evaluation_data_sc
-    __merge__: file_evaluation_sc_h5ad.yaml
+    __merge__: legacy_file_evaluation_sc_h5ad.yaml
     required: false
     direction: input
   - name: --evaluation_data_de
-    __merge__: file_evaluation_de_h5ad.yaml
+    __merge__: legacy_file_evaluation_de_h5ad.yaml
     required: false
     direction: input
   - name: --score
-    __merge__: file_score_h5ad.yaml
+    __merge__: legacy_file_score_h5ad.yaml
     required: true
     direction: output
   - name: --layer

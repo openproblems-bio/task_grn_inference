@@ -96,7 +96,7 @@ conda run -p genernbi python src/metrics/all_metrics/script.py \
   --evaluation_data "${eval_data}" \
   --evaluation_data_sc "resources/grn_benchmark/evaluation_data/${dataset}_sc.h5ad" \
   --evaluation_data_de "resources/grn_benchmark/evaluation_data/${dataset}_de.h5ad" \
-  --regulators_consensus "resources/grn_benchmark/prior/regulators_consensus_${dataset}.json" \
+  --regulators_consensus "resources/grn_benchmark/prior/regulators_consensus_${dataset}.csv" \
   --ground_truth_unibind "resources/grn_benchmark/ground_truth/${cell_type}_unibind.csv" \
   --ground_truth_chipatlas "resources/grn_benchmark/ground_truth/${cell_type}_chipatlas.csv" \
   --ground_truth_remap "resources/grn_benchmark/ground_truth/${cell_type}_remap.csv" \

@@ -3,5 +3,5 @@ viash run src/metrics/tf_binding/config.vsh.yaml -- \
     --dataset_id norman --evaluation_data resources/grn_benchmark/evaluation_data//norman_bulk.h5ad \
     --score output/score.h5ad \
     --tf_all resources/grn_benchmark/prior/tf_all.csv \
-    --regulators_consensus resources/grn_benchmark/prior/regulators_consensus_norman.json 
+    --regulators_consensus resources/grn_benchmark/prior/regulators_consensus_norman.csv 
 

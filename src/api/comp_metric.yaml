@@ -28,12 +28,13 @@ arguments:
     __merge__: file_tf_all.yaml
     required: false
     direction: input
-  - name: --input_consensus
+  - name: --input_regulators_consensus
     __merge__: file_consensus.yaml
     required: false
     direction: input
   - name: --input_ws_consensus
-    __merge__: file_ws_consensus.yaml
+    __merge__: file_consensus.yaml
+    example: resources_test/task_grn_inference/norman/ws_consensus.csv
     required: false
     direction: input
   - name: --input_ws_background

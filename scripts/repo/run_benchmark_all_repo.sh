@@ -78,7 +78,7 @@ append_entry() {
     rna: ${resources_dir}/grn_benchmark/inference_data/${dataset}_rna.h5ad
     evaluation_data: ${resources_dir}/grn_benchmark/evaluation_data/${dataset}_bulk.h5ad
     tf_all: ${resources_dir}/grn_benchmark/prior/tf_all.csv
-    regulators_consensus: ${resources_dir}/grn_benchmark/prior/regulators_consensus_${dataset}.json
+    regulators_consensus: ${resources_dir}/grn_benchmark/prior/regulators_consensus_${dataset}.csv
     layer: 'X_norm'
     num_workers: $num_workers
     apply_tf_methods: $apply_tf_methods

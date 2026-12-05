@@ -17,20 +17,17 @@ arguments:
     __merge__: file_train.yaml
     required: true
     direction: input
-  - name: --input_solution_sc
-    __merge__: file_solution_sc.yaml
-    required: false
-    direction: input
   - name: --input_tf_all
     __merge__: file_tf_all.yaml
     required: true
     direction: input
-  - name: --output_consensus
+  - name: --output_regulators_consensus
     __merge__: file_consensus.yaml
     required: true
     direction: output
   - name: --output_ws_consensus
-    __merge__: file_ws_consensus.yaml
+    __merge__: file_consensus.yaml
+    example: resources_test/task_grn_inference/norman/ws_consensus.csv
     required: false
     direction: output
   - name: --num_workers
