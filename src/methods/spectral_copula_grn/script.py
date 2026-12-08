@@ -55,7 +55,7 @@ def _extract_expression_matrix(adata: ad.AnnData, req_layer: str | None = None, 
     return X
 
 
-def _zscore_cols(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def _zscore_cols(X: np.ndarray, inplace: bool = False) -> tuple[np.ndarray, np.ndarray]:
     n = float(X.shape[0])
     mu = X.mean(axis=0, dtype=np.float64)
     sq_sum = np.zeros(X.shape[1], dtype=np.float64)
@@ -66,6 +66,10 @@ def _zscore_cols(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     var = sq_sum / max(n, 1.0)
     valid = var > 1e-10
     inv_sd = np.where(valid, 1.0 / np.sqrt(np.where(valid, var, 1.0)), 0.0).astype(np.float32)
+    if inplace:
+        X -= mu32[None, :]
+        X *= inv_sd[None, :]
+        return X, valid
     Z = (X - mu32[None, :]) * inv_sd[None, :]
     return Z.astype(np.float32, copy=False), valid
 
@@ -323,29 +327,41 @@ def infer_spectral_copula_grn(
     if len(tf_idx) == 0:
         return pd.DataFrame(columns=["source", "target", "weight"])
 
-    Z_raw, valid_raw = _zscore_cols(X)
+    Z_raw, valid_raw = _zscore_cols(X, inplace=False)
     C_raw, P_raw = _tf_direct_and_partial(Z_raw, tf_idx, valid_raw, alpha_floor=0.28, alpha_mult=3.0)
+    del Z_raw
 
     X_cop = _gaussian_copula_transform(X)
-    Z_cop, valid_cop = _zscore_cols(X_cop)
+    Z_cop, valid_cop = _zscore_cols(X_cop, inplace=True)
     C_cop, P_cop = _tf_direct_and_partial(Z_cop, tf_idx, valid_cop, alpha_floor=0.28, alpha_mult=3.0)
+    del X_cop, Z_cop
 
     sparsity = float(np.mean(X <= 0.0))
     if n_cells >= 400 and sparsity >= 0.25:
         X_diff = _chunked_knn_diffuse(X, k=15, alpha=0.55, seed=seed)
-        Z_diff, valid_diff = _zscore_cols(X_diff)
+        del X
+        Z_diff, valid_diff = _zscore_cols(X_diff, inplace=True)
         C_diff, P_diff = _tf_direct_and_partial(Z_diff, tf_idx, valid_diff, alpha_floor=0.30, alpha_mult=3.5)
 
         k_pc = min(8, n_cells // 50, n_genes - 2)
         if k_pc >= 2:
-            svd = TruncatedSVD(n_components=k_pc, random_state=seed)
-            U = svd.fit_transform(Z_diff)
+            if n_genes > 2500:
+                g_e = np.einsum("ij,ij->j", Z_diff, Z_diff, dtype=np.float64)
+                top_pc_g = np.argsort(-g_e)[:2500]
+                U = TruncatedSVD(n_components=k_pc, random_state=seed).fit_transform(Z_diff[:, top_pc_g])
+            else:
+                U = TruncatedSVD(n_components=k_pc, random_state=seed).fit_transform(Z_diff)
             Q, _ = np.linalg.qr(U, mode="reduced")
-            Z_res = (Z_diff - Q @ (Q.T @ Z_diff)).astype(np.float32)
-            Z_res, valid_res = _zscore_cols(Z_res)
+            Q32 = Q.astype(np.float32)
+            proj = Q32.T @ Z_diff
+            Z_diff -= Q32 @ proj
+            del proj
+            Z_res, valid_res = _zscore_cols(Z_diff, inplace=True)
             _, P_res = _tf_direct_and_partial(Z_res, tf_idx, valid_res, alpha_floor=0.32, alpha_mult=3.5)
+            del Z_res
         else:
             P_res = P_diff
+        del X_diff, Z_diff
 
         C_multi = _rms_norm(0.35 * _rms_norm(C_raw) + 0.30 * _rms_norm(C_cop) + 0.35 * _rms_norm(C_diff))
         P_multi = _rms_norm(
@@ -356,6 +372,7 @@ def infer_spectral_copula_grn(
         )
         W_fused = 0.52 * C_multi + 0.48 * P_multi
     else:
+        del X
         C_multi = _rms_norm(0.55 * _rms_norm(C_raw) + 0.45 * _rms_norm(C_cop))
         P_multi = _rms_norm(0.55 * _rms_norm(P_raw) + 0.45 * _rms_norm(P_cop))
         W_fused = 0.45 * C_multi + 0.55 * P_multi
