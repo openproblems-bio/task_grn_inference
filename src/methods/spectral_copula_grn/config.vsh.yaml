@@ -1,0 +1,45 @@
+__merge__: /src/api/comp_method.yaml
+
+name: spectral_copula_grn
+namespace: "grn_methods"
+info:
+  label: "SpectralCopula-GRN"
+  summary: "Multi-scale direct & stabilized TF-conditional partial correlation with spectral kNN denoising, Gaussian-copula rank fusion, and signed hybrid-CLR."
+  description: |
+    Pure-Python, bit-exact deterministic RNA-only GRN inference method combining:
+    1. Multi-scale direct correlation and stabilized TF-conditional shrinkage partial regression
+       (Block-Schur precision with Sherman-Morrison leave-one-out TF-TF deconfounding) so
+       downstream co-regulated target genes never explain away their upstream TF regulators.
+    2. Spectral kNN-diffused metacell denoising (suppressing scRNA-seq dropout on lowly expressed
+       TFs), Blom normal-score Gaussian-copula transformation (capturing monotonic nonlinear
+       Hill-function regulation), and within-state PC-residualized TF conditional regression.
+    3. Magnitude-anchored signed Hybrid-CLR calibration preserving activator/repressor signs
+       while suppressing hub bias and maintaining cross-donor reproducibility.
+    4. Bi-directional degree-guaranteed top-edge allocation ensuring balanced TF and target
+       coverage across the full `max_n_links` edge budget.
+  documentation_url: https://github.com/zzhiwen168/sc-openbench
+  repository_url: https://github.com/zzhiwen168/sc-openbench
+
+resources:
+  - type: python_script
+    path: script.py
+
+engines:
+  - type: docker
+    image: ghcr.io/openproblems-bio/base_python:1.0.4
+    __merge__: /src/api/base_requirements.yaml
+    setup:
+      - type: python
+        packages:
+          - numpy
+          - scipy
+          - scikit-learn
+          - pandas
+          - anndata
+  - type: native
+
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, midcpu]

@@ -16,7 +16,8 @@ methods = [
   celloracle,
   scgpt,
   dictys,
-  geneformer
+  geneformer,
+  spectral_copula_grn
 ]
 
 // construct list of metrics

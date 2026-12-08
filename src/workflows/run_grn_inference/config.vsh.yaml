@@ -100,6 +100,7 @@ dependencies:
   - name: grn_methods/scprint 
   - name: grn_methods/scgpt
   - name: grn_methods/geneformer
+  - name: grn_methods/spectral_copula_grn
   
   # ---- multiomics 
   - name: grn_methods/celloracle
