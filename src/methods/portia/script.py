@@ -12,35 +12,32 @@ import argparse
 
 ## VIASH START
 par = {
-  'rna': 'resources/grn-benchmark/rna.h5ad',
-  'tf_all': 'resources/grn_benchmark/prior/tf_all.csv',
-  'prediction': 'output/portia.csv',
+  'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
+  'input_tf_all': 'resources_test/task_grn_inference/prior/tf_all.csv',
+  'output': 'output/portia.csv',
   'max_n_links': 50000,
   'donor_specific': False,
-  'temp_dir': 'output/portia'
+  'temp_dir': 'output/portia',
+  'max_cells': 25000
 }
+meta = {'resources_dir': 'src/utils', 'name': 'portia'}
 ## VIASH END
 
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    meta = {
-    'resources_dir': 'src/utils'
-    }
-    sys.path.append(meta["resources_dir"])
+sys.path.append(meta["resources_dir"])
 from util import parse_args, process_links
 par = parse_args(par)
 
 
 def main(par):
   print('Reading data')
-  adata_rna = anndata.read_h5ad(par['rna'])
+  adata_rna = anndata.read_h5ad(par['input_train'])
+  if adata_rna.X is None: adata_rna.X = adata_rna.layers['counts']
 
   gene_names = adata_rna.var_names
   X = adata_rna.X.toarray() if scipy.sparse.issparse(adata_rna.X) else adata_rna.X
 
   # Subsample cells if too many
-  MAX_CELLS = 25000
+  MAX_CELLS = par['max_cells']
   if X.shape[0] > MAX_CELLS:
       rng = np.random.default_rng(42)
       idx = rng.choice(X.shape[0], MAX_CELLS, replace=False)
@@ -48,7 +45,7 @@ def main(par):
       print(f"Subsampled to {MAX_CELLS} cells for portia")
 
   # Load list of putative TFs
-  tfs = np.loadtxt(par['tf_all'], dtype=str)
+  tfs = np.loadtxt(par['input_tf_all'], dtype=str)
   tf_names = [gene_name for gene_name in gene_names if (gene_name in tfs)]
   tf_idx = np.asarray([i for i, gene_name in enumerate(gene_names) if gene_name in tf_names], dtype=int)
 
@@ -73,14 +70,14 @@ def main(par):
 
 
 if __name__ == '__main__':
-    dataset_id = ad.read_h5ad(par['rna'], backed='r').uns['dataset_id']
+    dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
 
     os.makedirs(par['temp_dir'], exist_ok=True)
-    adata = ad.read_h5ad(par['rna'])
+    adata = ad.read_h5ad(par['input_train'])
 
     net = main(par)
 
     print('Output GRN')
     net['weight'] = net['weight'].astype(str)
     output = ad.AnnData(X=None, uns={"method_id": 'portia', "dataset_id": dataset_id, "prediction": net[["source", "target", "weight"]]})
-    output.write(par['prediction'])
+    output.write(par['output'])

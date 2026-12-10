@@ -1,41 +1,43 @@
-__merge__: /src/api/legacy_comp_method.yaml
-
+__merge__: /src/api/comp_method.yaml
 
 name: scenic
-namespace: "grn_methods"
+label: SCENIC
+summary: GRN inference using the pySCENIC pipeline.
+description: |
+  GRNBoost2 co-expression modules pruned by cis-regulatory motif enrichment (pySCENIC).
+references:
+  doi:
+    - 10.1038/nmeth.4463
+    - 10.1038/s41596-020-0336-2
+links:
+  documentation: https://pyscenic.readthedocs.io/
+  repository: https://github.com/aertslab/pySCENIC
 info:
-  label: scenic
-  summary: "GRN inference using scenic"
-  description: |
-    GRN inference using Scenic pipeline.
-
-
+  preferred_normalization: log_cp10k
 arguments:
+  - name: --max_cells
+    type: integer
+    default: 25000
+    description: Subsample to at most this many cells (runtime bound).
+    info:
+      test_default: 100
   - name: --rank_threshold
     type: integer
-    direction: input 
-    required: false
-    default: 5000 
+    default: 5000
   - name: --auc_threshold
     type: double
-    direction: input 
-    required: false
-    default: 0.05 
+    default: 0.05
   - name: --nes_threshold
     type: double
-    direction: input 
-    required: false
     default: 3.0
-    
+
 resources:
   - type: python_script
     path: script.py
-  # - path: main.py
   - path: /src/utils/util.py
     dest: util.py
   - path: /src/methods/grnboost/helper.py
     dest: helper.py
-    
 
 engines:
   - type: docker
@@ -43,10 +45,9 @@ engines:
     __merge__: /src/api/base_requirements.yaml
     setup:
       - type: python
-        packages: [ anndata==0.11.0 ] 
-
+        packages: [ anndata==0.11.0 ]
 runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [veryhighmem, midcpu, onedaytime]
+      label: [veryhightime, veryhighmem, midcpu]

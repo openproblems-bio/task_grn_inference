@@ -34,7 +34,7 @@ from genernbi_supp.src.helper import plot_heatmap, surrogate_names, custom_joint
 
 TASK_GRN_INFERENCE_DIR = env['TASK_GRN_INFERENCE_DIR']
 sys.path.append(TASK_GRN_INFERENCE_DIR)
-from genernbi.src.utils.config import DATASETS_METRICS, DATASETS_CELLTYPES, DATASETS, DATASET_INFO
+from genernbi.src.utils.config import DATASETS_METRICS, DATASETS_CELLTYPES, DATASETS, DATASET_INFO, DATASETS_INPUTS
 DOCS_IMAGES_DIR = env['DOCS_IMAGES_DIR']
 
 def plot_table(summary, figsize=(6,6)):
@@ -117,8 +117,8 @@ def main_datasets_stats(force=False):
             else:
                 num_unique_perturbations_inference = adata.obs["perturbation"].nunique()
 
-            eval_suffix = "_sc" if dataset in ("MSCIC", "soundlife", "soundlife_vaccine") else "_bulk"
-            adata = ad.read_h5ad(f"{TASK_GRN_INFERENCE_DIR}/resources/grn_benchmark/evaluation_data/{dataset}{eval_suffix}.h5ad", backed="r")
+            eval_format = DATASETS_INPUTS[dataset]["evaluation"]
+            adata = ad.read_h5ad(f"{TASK_GRN_INFERENCE_DIR}/resources/grn_benchmark/evaluation_data/{dataset}_{eval_format}.h5ad", backed="r")
             num_samples_eval = adata.n_obs
             if is_observational or "perturbation" not in adata.obs:
                 num_unique_perturbations_eval = "-"

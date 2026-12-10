@@ -10,30 +10,26 @@ import numpy as np
 
 ## VIASH START
 par = {
-    'rna': 'resources/grn_benchmark/inference_data//op_rna.h5ad',
-    'tf_all': 'resources/grn_benchmark/prior/tf_all.csv',
-    'cell_type_specific': False,
+    'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
+    'input_tf_all': 'resources_test/task_grn_inference/prior/tf_all.csv',
+    'output': 'output/spearman_corr.h5ad',
     'max_n_links': 50000,
-    'prediction': 'output/spearman_corr_net.h5ad',
-    'apply_tf_methods': True
+    'seed': 32,
+}
+meta = {
+    'resources_dir': 'src/utils',
+    'name': 'spearman_corr',
 }
 ## VIASH END
 
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    meta = {
-        "resources_dir": 'src/utils',
-        "name": "spearman_corr"
-    }
-    sys.path.append(meta["resources_dir"])
+sys.path.append(meta["resources_dir"])
 from util import corr_net, parse_args, manage_layer
 par = parse_args(par)
 
 def main(par):
-    adata = ad.read_h5ad(par["rna"])
+    adata = ad.read_h5ad(par["input_train"])
     par['layer'] = manage_layer(adata, par)
-    tf_all = np.loadtxt(par["tf_all"], dtype=str)
+    tf_all = np.loadtxt(par["input_tf_all"], dtype=str)
     dataset_id = adata.uns['dataset_id']
     par['corr_type'] = 'spearman'
     net = corr_net(adata, tf_all, par)
@@ -54,5 +50,5 @@ def main(par):
 
 if __name__ == '__main__':
     output = main(par)
-    output.write_h5ad(par['prediction'])
+    output.write_h5ad(par['output'])
 

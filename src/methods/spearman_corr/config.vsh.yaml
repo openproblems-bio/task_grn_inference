@@ -1,12 +1,17 @@
-__merge__: ../../api/legacy_comp_control_method.yaml
+__merge__: ../../api/comp_method.yaml
 
 name: spearman_corr
+label: Spearman correlation
+summary: Baseline GRN from Spearman correlation between TFs and genes.
+description: |
+  Links each TF to the genes with the highest absolute Spearman rank correlation of expression.
+references:
+  doi: 10.2307/1412159
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: Spearman correlation
-  summary: "Baseline based on correlation"
-  description: |
-    Baseline GRN inference method using Spearman correlation.
-
+  preferred_normalization: log_cp10k
 
 resources:
   - type: python_script
@@ -21,6 +26,7 @@ engines:
     setup:
       - type: python
         packages: [  ]
+  - type: native
 runners:
   - type: executable
   - type: nextflow

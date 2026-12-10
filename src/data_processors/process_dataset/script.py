@@ -13,13 +13,17 @@ par = {
     'input_evaluation': 'resources_test/grn_benchmark/evaluation_data/op_bulk.h5ad',
     'input_evaluation_de': None,
     'input_evaluation_sc': None,
+    'input_rna_all': None,
+    'input_train_sc': None,
     'input_tf_all': 'resources_test/grn_benchmark/prior/tf_all.csv',
-    'metric_ids': None,
+    'metric_ids': ['regression', 'tf_binding'],
     'output_train': 'output/op/train.h5ad',
     'output_train_atac': 'output/op/train_atac.h5ad',
     'output_solution': 'output/op/solution.h5ad',
     'output_solution_de': None,
     'output_solution_sc': None,
+    'output_rna_all': None,
+    'output_train_sc': None,
     'output_ws_background': None,
 }
 meta = {'resources_dir': 'src/data_processors/process_dataset', 'cpus': None}
@@ -27,20 +31,6 @@ meta = {'resources_dir': 'src/data_processors/process_dataset', 'cpus': None}
 sys.path.append(meta['resources_dir'])
 from helper import ws_background
 
-# Applicable metrics per dataset (copied from the legacy src/utils/config.py)
-DATASETS_METRICS = {
-    'replogle': ['regression', 'ws_distance', 'tf_recovery', 'tf_binding', 'sem', 'gs_recovery', 'vc'],
-    'norman': ['regression', 'ws_distance', 'tf_binding', 'gs_recovery', 'vc', 'tf_recovery'],
-    'nakatake': ['regression', 'gs_recovery', 'vc'],
-    'op': ['regression', 'vc', 'replicate_consistency', 'tf_binding', 'sem', 'gs_recovery'],
-    '300BCG': ['regression', 'vc', 'replicate_consistency', 'tf_binding', 'gs_recovery'],
-    'parsebioscience': ['regression', 'vc', 'replicate_consistency', 'tf_binding', 'sem', 'gs_recovery'],
-    'xaira_HEK293T': ['regression', 'ws_distance', 'tf_recovery', 'tf_binding', 'sem', 'gs_recovery', 'vc'],
-    'xaira_HCT116': ['regression', 'ws_distance', 'tf_recovery', 'tf_binding', 'sem', 'gs_recovery', 'vc'],
-    'MSCIC': ['regression', 'gs_recovery', 'replicate_consistency'],
-    'soundlife': ['regression', 'replicate_consistency', 'tf_binding', 'gs_recovery'],
-    'soundlife_vaccine': ['regression', 'replicate_consistency', 'tf_binding', 'gs_recovery'],
-}
 NORM_LAYERS = ('X_norm', 'lognorm')
 
 
@@ -80,9 +70,10 @@ def build(adata, dataset_id, uns_extra=None, **kw):
 
 
 dataset_id = par['dataset_id']
-metric_ids = par['metric_ids'] or DATASETS_METRICS.get(dataset_id)
-if not metric_ids:
-    raise ValueError(f'No metric_ids for dataset {dataset_id}; pass --metric_ids')
+metric_ids = par['metric_ids']
+# inputs required by specific metrics
+for metric, arg in [('tf_recovery', 'input_evaluation_de'), ('ws_distance', 'input_evaluation_sc'), ('ws_distance', 'input_tf_all')]:
+    assert metric not in metric_ids or par.get(arg), f'{metric} needs --{arg} ({dataset_id})'
 
 print('>> train (RNA)', flush=True)
 build(ad.read_h5ad(par['input_rna']), dataset_id).write_h5ad(par['output_train'], compression='gzip')
@@ -92,9 +83,17 @@ if par.get('input_atac') and par.get('output_train_atac'):
     atac = ad.read_h5ad(par['input_atac'])
     build(atac, dataset_id, with_normalized=False).write_h5ad(par['output_train_atac'], compression='gzip')
 
-print('>> solution (bulk)', flush=True)
+print('>> solution', flush=True)
 build(ad.read_h5ad(par['input_evaluation']), dataset_id, with_counts=False,
       uns_extra={'metric_ids': list(metric_ids)}).write_h5ad(par['output_solution'], compression='gzip')
+
+if par.get('input_rna_all') and par.get('output_rna_all'):
+    print('>> rna_all', flush=True)
+    build(ad.read_h5ad(par['input_rna_all']), dataset_id, with_counts=False).write_h5ad(par['output_rna_all'], compression='gzip')
+
+if par.get('input_train_sc') and par.get('output_train_sc'):
+    print('>> train (sc)', flush=True)
+    build(ad.read_h5ad(par['input_train_sc']), dataset_id).write_h5ad(par['output_train_sc'], compression='gzip')
 
 if par.get('input_evaluation_sc') and par.get('output_solution_sc'):
     print('>> solution (sc)', flush=True)

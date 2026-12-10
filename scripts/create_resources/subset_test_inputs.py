@@ -22,11 +22,12 @@ def copy(src, dst):
 
 
 # op: the existing test files are already small
-for k, p in dict(rna='inference_data/op_rna', atac='inference_data/op_atac', evaluation='evaluation_data/op_bulk').items():
+for k, p in dict(rna='inference_data/op_rna', atac='inference_data/op_atac', evaluation='evaluation_data/op_bulk', rna_all='evaluation_data/op_bulk').items():  # op: rna_all is the evaluation bulk
     copy(TEST / f'{p}.h5ad', OUT / 'op' / f'{k}.h5ad')
 
 # norman: subset the full files
 subset(FULL / 'inference_data/norman_rna.h5ad', OUT / 'norman/rna.h5ad')
 copy(FULL / 'evaluation_data/norman_bulk.h5ad', OUT / 'norman/evaluation.h5ad')
+copy(Path('resources/extended_data/norman_rna_all.h5ad'), OUT / 'norman/rna_all.h5ad')
 copy(FULL / 'evaluation_data/norman_de.h5ad', OUT / 'norman/evaluation_de.h5ad')
 subset(Path('resources/processed_data/norman_evaluation_sc.h5ad'), OUT / 'norman/evaluation_sc.h5ad')

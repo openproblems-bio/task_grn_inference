@@ -11,30 +11,26 @@ import sys
 
 ## VIASH START
 par = {
-    'rna_all': 'resources/grn-benchmark/rna.h5ad',
-    'tf_all': 'resources/grn_benchmark/prior/tf_all.csv',
+    'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
+    'input_rna_all': 'resources_test/task_grn_inference/op/rna_all.h5ad',
+    'input_tf_all': 'resources_test/task_grn_inference/prior/tf_all.csv',
+    'output': 'output/positive_control.h5ad',
     'max_n_links': 50000,
-    'prediction': 'resources/grn_models/positive_control.csv',
-    "seed": 32,
-    'temp_dir': 'output/positive_control',
-    'apply_tf_methods': True,
+    'seed': 32,
+}
+meta = {
+    'resources_dir': 'src/utils',
+    'name': 'positive_control',
 }
 ## VIASH END
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-  meta = {
-      "resources_dir": 'src/utils',
-      "name": "positive_control"
-  }
-  sys.path.append(meta["resources_dir"])
-from util import parse_args, process_links, corr_net
+sys.path.append(meta["resources_dir"])
+from util import parse_args, corr_net, manage_layer
 par = parse_args(par)
 
 if __name__ == '__main__':
-    adata = ad.read_h5ad(par["rna_all"])
-    par['layer'] = 'lognorm' if 'lognorm' in adata.layers.keys() else 'X_norm'
-    tf_all = np.loadtxt(par["tf_all"], dtype=str)
+    adata = ad.read_h5ad(par["input_rna_all"])
+    par['layer'] = manage_layer(adata, par)
+    tf_all = np.loadtxt(par["input_tf_all"], dtype=str)
     dataset_id = adata.uns['dataset_id']
     net = corr_net(adata, tf_all, par)
     print('Shape of the network:', net.shape)
@@ -50,4 +46,4 @@ if __name__ == '__main__':
             "prediction": net[["source", "target", "weight"]]
         }
     )
-    output.write_h5ad(par['prediction'])
+    output.write_h5ad(par['output'])

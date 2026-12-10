@@ -11,9 +11,9 @@ from scipy.sparse import csr_matrix
 
 ## VIASH START
 par = {
-    "rna": "resources_test/grn_benchmark/inference_data/op_rna.h5ad",
-    "tf_all": "resources_test/prior/tf_all.csv",
-    "prediction": "output/scgpt/prediction.h5ad",
+    "input_train": "resources_test/task_grn_inference/op/train.h5ad",
+    "input_tf_all": "resources_test/task_grn_inference/prior/tf_all.csv",
+    "output": "output/scgpt/prediction.h5ad",
     "max_n_links": 50000,
     "batch_size": 16,
     "temp_dir": "output/scgpt/",
@@ -22,13 +22,10 @@ par = {
     "max_cells": 1000,
     "num_attn_layers": 11,
 }
+meta = {'resources_dir': 'src/methods/scgpt', 'name': 'scgpt'}
+sys.path.append('src/utils')  # util.py (local runs)
 ## VIASH END
-try:
-    sys.path.append(meta["resources_dir"])
-    print(meta["resources_dir"])
-except:
-    meta = {"resources_dir": "src/utils"}
-    sys.path.append(meta["resources_dir"])
+sys.path.append(meta["resources_dir"])
 from scgpt_helper import generate_grn, prepare_model
 from util import efficient_melting, parse_args
 
@@ -41,11 +38,11 @@ os.environ["KMP_WARNINGS"] = "off"
 
 if __name__ == "__main__":
 
-    adata = sc.read(par["rna"], backed="r")
+    adata = sc.read(par["input_train"], backed="r")
 
     if adata.uns["dataset_id"] in ["replogle", "xaira_HCT116", "xaira_HEK293T"]:
         train_perturbs = adata.obs["perturbation"].unique()
-        tf_all = np.loadtxt(par["tf_all"], dtype=str)
+        tf_all = np.loadtxt(par["input_tf_all"], dtype=str)
         train_perturbs = np.intersect1d(tf_all, train_perturbs)
         train_perturbs = train_perturbs[:100]  # limit to 100 perturbations
         mask = adata.obs["perturbation"].isin(train_perturbs)
@@ -146,7 +143,7 @@ if __name__ == "__main__":
         net = net[net["weight"] != 0]
 
         # - subset to TFs
-        tfs = set(np.loadtxt(par["tf_all"], dtype=str))
+        tfs = set(np.loadtxt(par["input_tf_all"], dtype=str))
 
         net = net[net["source"].isin(tfs)]
 
@@ -162,7 +159,7 @@ if __name__ == "__main__":
             net_all = pd.concat([net_all, net], axis=0)
 
 
-    print(f"Writing results to {par['prediction']}")
+    print(f"Writing results to {par['output']}")
     net_all = net_all.astype(str)
     output = ad.AnnData(
         X=None,
@@ -172,4 +169,4 @@ if __name__ == "__main__":
             "prediction": net_all[["source", "target", "weight", "cell_type"]],
         },
     )
-    output.write(par["prediction"])
+    output.write(par["output"])

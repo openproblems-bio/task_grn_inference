@@ -1,7 +1,6 @@
-__merge__: /src/api/legacy_comp_method.yaml
+__merge__: /src/api/comp_method.yaml
 
 name: geneformer
-namespace: "grn_methods"
 
 info:
   label: Geneformer
@@ -47,6 +46,8 @@ arguments:
     type: integer
     direction: input
     default: 2000
+    info:
+      test_default: 100
 
 resources:
   - type: python_script
@@ -70,7 +71,6 @@ engines:
 
 runners:
   - type: executable
-    docker_run_args: --gpus all
   - type: nextflow
     directives:
-      label: [midtime, midmem, midcpu, biggpu]
+      label: [midtime, midmem, midcpu, gpu]

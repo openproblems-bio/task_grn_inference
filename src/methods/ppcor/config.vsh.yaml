@@ -1,29 +1,37 @@
-__merge__: /src/api/legacy_comp_method.yaml
-
+__merge__: /src/api/comp_method.yaml
 
 name: ppcor
-namespace: "grn_methods"
+label: PPCOR
+summary: GRN inference using partial correlation (ppcor).
+description: |
+  Links TFs and genes by partial correlation of expression (R package ppcor).
+references:
+  doi: 10.5351/CSAM.2015.22.6.665
+links:
+  documentation: https://rdrr.io/cran/ppcor/man/
+  repository: https://github.com/cran/ppcor
 info:
-  label: ppcor
-  summary: "GRN inference using PPCOR"
-  description: |
-    GRN inference using PPCOR.
-  documentation_url: https://rdrr.io/cran/ppcor/man/
+  preferred_normalization: log_cp10k
+
+arguments:
+  - name: --max_cells
+    type: integer
+    default: 25000
+    description: Subsample to at most this many cells (runtime bound).
+    info:
+      test_default: 100
 
 resources:
   - type: r_script
     path: script.R
-  - path: /src/utils/util.py
-    dest: util.py
 
 engines:
   - type: docker
-    image:  openproblems/base_r:1
+    image: openproblems/base_r:1
     __merge__: /src/api/base_requirements.yaml
     setup:
       - type: r
         packages: [ppcor, anndata, dplyr]
-    # image: janursa/ppcor-25-07-2025
   - type: native
 runners:
   - type: executable

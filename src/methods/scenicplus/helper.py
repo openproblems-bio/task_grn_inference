@@ -51,10 +51,6 @@ from scenicplus.wrappers.run_pycistarget import run_pycistarget
 setattr(pycisTopic.loom, 'TSNE', TSNE)
 
 os.environ['MALLET_MEMORY'] = '200G'
-try:
-    sys.path.append(meta['resources_dir'])
-except NameError:
-    pass
 
 def group_mapping(adata):
     adata.obs['donor_id'] = 'all_donors'
@@ -73,7 +69,8 @@ def group_mapping(adata):
 def process_peak(par):
     # Get list of samples (e.g., donors)
     print('Collect list of samples')
-    adata_atac = anndata.read_h5ad(par['atac'])
+    adata_atac = anndata.read_h5ad(par['input_train_atac'])
+    if adata_atac.X is None: adata_atac.X = adata_atac.layers['counts']
     adata_atac = group_mapping(adata_atac)
     unique_donor_ids = [s.replace(' ', '_') for s in adata_atac.obs.donor_id.cat.categories]
     print(unique_donor_ids)
@@ -219,7 +216,8 @@ def process_peak(par):
     del adata_atac
     gc.collect()
 def run_cistopic(par):
-    adata_atac = anndata.read_h5ad(par['atac'])
+    adata_atac = anndata.read_h5ad(par['input_train_atac'])
+    if adata_atac.X is None: adata_atac.X = adata_atac.layers['counts']
     adata_atac = group_mapping(adata_atac)
     unique_donor_ids = [s.replace(' ', '_') for s in adata_atac.obs.donor_id.cat.categories]
     print(unique_donor_ids)
@@ -742,7 +740,8 @@ def preprocess_rna(par):
     print("Preprocess RNA-seq", flush=True)
     # Load scRNA-seq data
     print("Load scRNA-seq data")
-    adata_rna = anndata.read_h5ad(par['rna'])
+    adata_rna = anndata.read_h5ad(par['input_train'])
+    if adata_rna.X is None: adata_rna.X = adata_rna.layers['counts']
     adata_rna = group_mapping(adata_rna)
     # Only keep cells with at least 200 expressed genes, and genes with at least 3 cells expressing them
     sc.pp.filter_cells(adata_rna, min_genes=200)

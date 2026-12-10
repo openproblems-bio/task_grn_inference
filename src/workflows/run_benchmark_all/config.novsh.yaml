@@ -130,22 +130,22 @@ dependencies:
   - name: utils/extract_uns_metadata
     repository: openproblems
   # ---- single omics
-  - name: grn_methods/portia
-  - name: grn_methods/grnboost
-  - name: grn_methods/scenic
-  - name: grn_methods/ppcor 
-  - name: grn_methods/scprint 
+  - name: methods/portia
+  - name: methods/grnboost
+  - name: methods/scenic
+  - name: methods/ppcor 
+  - name: methods/scprint 
   
   # ---- multiomics 
-  - name: grn_methods/celloracle
-  - name: grn_methods/scglue
-  - name: grn_methods/figr
-  - name: grn_methods/scenicplus
-  - name: grn_methods/granie
+  - name: methods/celloracle
+  - name: methods/scglue
+  - name: methods/figr
+  - name: methods/scenicplus
+  - name: methods/granie
   # ---- baselines
   - name: methods/pearson_corr
-  - name: methods/negative_control
-  - name: methods/positive_control
+  - name: control_methods/negative_control
+  - name: control_methods/positive_control
 
 runners:
   - type: executable

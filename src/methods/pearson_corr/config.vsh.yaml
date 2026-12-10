@@ -1,11 +1,17 @@
-__merge__: ../../api/legacy_comp_control_method.yaml
+__merge__: ../../api/comp_method.yaml
 
 name: pearson_corr
+label: Pearson correlation
+summary: Baseline GRN from Pearson correlation between TFs and genes.
+description: |
+  Links each TF to the genes with the highest absolute Pearson correlation of expression.
+references:
+  doi: 10.1098/rspl.1895.0041
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: Pearson correlation
-  summary: "Baseline based on correlation"
-  description: |
-    Baseline GRN inference method using Pearson correlation.
+  preferred_normalization: log_cp10k
 
 resources:
   - type: python_script

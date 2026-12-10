@@ -1,13 +1,19 @@
-__merge__: /src/api/legacy_comp_method.yaml
+__merge__: /src/api/comp_method.yaml
 
 name: granie
-namespace: "grn_methods"
+label: GRaNIE
+summary: GRN inference using GRaNIE.
+description: |
+  Builds enhancer-mediated GRNs from paired RNA and ATAC by TF-peak-gene correlation.
+references:
+  doi: 10.15252/msb.202311627
+links:
+  documentation: https://grp-zaugg.embl-community.io/GRaNIE/
+  repository: https://git.embl.de/grp-zaugg/GRaNIE
 info:
-  label: granie
-  summary: "GRN inference using GRaNIE"
-  description: |
-    GRN inference using GRaNIE
-  documentation_url: https://grp-zaugg.embl-community.io/GRaNIE/
+  preferred_normalization: counts
+  requires_atac: true
+
 arguments:
   - name: --normRNA
     type: string
@@ -136,6 +142,8 @@ arguments:
     type: boolean
     required: false
     default: false
+    info:
+      test_default: true
     direction: input
     description: "Flag for testing purposes to subset the data for faster running times"
 

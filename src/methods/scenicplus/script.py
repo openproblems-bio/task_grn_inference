@@ -6,21 +6,24 @@ import pandas as pd
 import requests
 ## VIASH START
 par = {
+  'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
+  'input_train_atac': 'resources_test/task_grn_inference/op/train_atac.h5ad',
+  'input_tf_all': 'resources_test/task_grn_inference/prior/tf_all.csv',
+  'output': 'output/scenicplus.h5ad',
+  'temp_dir': 'output/tempdir',
+  'max_n_links': 50000,
+  'seed': 32,
   'qc': False,
-  'num_workers': 20
+  'num_workers': 20,
+  'scplus_mdata': None,
+  'cell_topic': None,
+  'grn_extended': None,
 }
+meta = {'resources_dir': 'src/methods/scenicplus', 'name': 'scenicplus'}
+sys.path.append('src/utils')  # util.py (local runs)
 ## VIASH END
 
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    meta = {
-        'resources_dir': 'src/methods/multi_omics/scenicplus',
-        'utils_dir': 'src/utils',
-        'name': 'scenicplus'
-    }
-    sys.path.append(meta["resources_dir"])
-    sys.path.append(meta["utils_dir"])
+sys.path.append(meta["resources_dir"])
 from helper import download_databases, process_peak, run_cistopic, process_topics, preprocess_rna, snakemake_pipeline, post_process 
 from util import parse_args, process_links
 par = parse_args(par)
@@ -79,6 +82,6 @@ if __name__ == '__main__':
         par['grn_extended'] = os.path.join(par['temp_dir'], 'grn_extended.csv')
 
     net = main(par)
-    dataset_id = ad.read_h5ad(par['rna'], backed='r').uns['dataset_id']
+    dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
     output = ad.AnnData(X=None, uns={"method_id": meta['name'], "dataset_id": dataset_id, "prediction": net[["source", "target", "weight"]]})
-    output.write(par['prediction'])
+    output.write(par['output'])

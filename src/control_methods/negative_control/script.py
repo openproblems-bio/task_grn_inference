@@ -5,33 +5,29 @@ import sys
 
 ## VIASH START
 par = {
-  "rna": "resources/grn-benchmark/rna.h5ad",
-  "prediction": "resources/grn_models/default/negative_control.csv",
-  "tf_all": "resources/grn_benchmark/prior/tf_all.csv",
-  "max_n_links": 50000
+    'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
+    'input_solution': 'resources_test/task_grn_inference/op/solution.h5ad',
+    'input_tf_all': 'resources_test/task_grn_inference/prior/tf_all.csv',
+    'output': 'output/negative_control.h5ad',
+    'max_n_links': 50000,
+    'seed': 32,
+}
+meta = {
+    'resources_dir': 'src/utils',
+    'name': 'negative_control',
 }
 ## VIASH END
 
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    meta = {
-        'resources_dir':'src/methods/negative_control',
-        'utils_dir': 'src/utils',
-        'name': 'negative_control'
-    }
-    sys.path.append(meta["resources_dir"])
-    sys.path.append(meta["utils_dir"])
-    
+sys.path.append(meta["resources_dir"])
 from util import parse_args, process_links
 
 par = parse_args(par)
 
 
 print('Reading input data')
-rna = ad.read_h5ad(par["rna"])
+rna = ad.read_h5ad(par["input_train"])
 gene_names = rna.var_names.to_numpy()
-tf_all = np.loadtxt(par['tf_all'], dtype=str)
+tf_all = np.loadtxt(par['input_tf_all'], dtype=str)
 
 n_tf = 500
 tfs = tf_all[:n_tf]
@@ -44,6 +40,7 @@ def create_negative_control(gene_names) -> np.ndarray:
     return net
 
 print('Inferring GRN')
+np.random.seed(par['seed'])
 net = create_negative_control(gene_names)
 pivoted_net = net.reset_index().melt(id_vars='index', var_name='source', value_name='weight')
 pivoted_net = pivoted_net.rename(columns={'index': 'target'})
@@ -60,5 +57,5 @@ output = ad.AnnData(
         "prediction": pivoted_net[["source", "target", "weight"]]
     }
 )
-output.write_h5ad(par['prediction'])
+output.write_h5ad(par['output'])
 
