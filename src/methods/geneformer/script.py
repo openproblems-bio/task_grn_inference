@@ -7,9 +7,9 @@ import scanpy as sc
 
 ## VIASH START
 par = {
-    "rna": "resources_test/grn_benchmark/inference_data/op_rna.h5ad",
-    "tf_all": "resources_test/prior/tf_all.csv",
-    "prediction": "output/geneformer/prediction.h5ad",
+    "input_train": "resources_test/task_grn_inference/op/train.h5ad",
+    "input_tf_all": "resources_test/task_grn_inference/prior/tf_all.csv",
+    "output": "output/geneformer/prediction.h5ad",
     "model": "Geneformer-V2-104M",
     
     "max_n_links": 50000,
@@ -19,24 +19,18 @@ par = {
     "num_genes": 5000,
     "max_cells": 2000,
 }
+meta = {'resources_dir': 'src/methods/geneformer', 'name': 'geneformer'}
+sys.path.append('src/utils')  # util.py (local runs)
 ## VIASH END
 
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    meta = {
-      'util_dir': 'src/utils',
-      'helper_dir': 'src/methods/geneformer',
-    }
-    sys.path.append(meta["util_dir"])
-    sys.path.append(meta["helper_dir"])
+sys.path.append(meta["resources_dir"])
 from util import parse_args, efficient_melting
 from helper import main
 
 par = parse_args(par)
 
 if __name__ == "__main__":
-    dataset_id = ad.read_h5ad(par['rna'], backed='r').uns['dataset_id']
+    dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
     net = main(par)
     output = ad.AnnData(
         X=None,
@@ -46,4 +40,4 @@ if __name__ == "__main__":
             "prediction": net[["source", "target", "weight", "cell_type"]],
         },
     )
-    output.write(par["prediction"])
+    output.write(par["output"])

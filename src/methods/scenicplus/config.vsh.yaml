@@ -1,15 +1,19 @@
-__merge__: /src/api/legacy_comp_method.yaml
-
-
+__merge__: /src/api/comp_method.yaml
 
 name: scenicplus
-namespace: grn_methods
+label: SCENIC+
+summary: GRN inference using SCENIC+.
+description: |
+  Infers enhancer-driven GRNs from paired RNA and ATAC using topic modelling and motif enrichment.
+references:
+  doi: 10.1038/s41592-023-01938-4
+links:
+  documentation: https://scenicplus.readthedocs.io/
+  repository: https://github.com/aertslab/scenicplus
 info:
-  label: scenicplus
-  summary: "GRN inference using scenicplus"
-  description: |
-    GRN inference using scenicplus.
-  documentation_url: https://scenicplus.readthedocs.io/en/latest/human_cerebellum.html
+  preferred_normalization: counts
+  requires_atac: true
+
 arguments:
   - name: --scplus_mdata
     type: file
@@ -54,4 +58,4 @@ runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [twodaytime, veryveryhighmem, highcpu]
+      label: [veryhightime, twodaytime, veryhighmem, highcpu]

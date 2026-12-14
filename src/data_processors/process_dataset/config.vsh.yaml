@@ -4,8 +4,10 @@ arguments:
   - name: --metric_ids
     type: string
     multiple: true
-    required: false
-    description: Metrics applicable to the dataset. Defaults to the mapping in script.py.
+    required: true
+    info:
+      test_default: regression
+    description: Metrics applicable to the dataset (DATASETS_METRICS in src/utils/config.py).
 resources:
   - type: python_script
     path: script.py

@@ -1,13 +1,19 @@
-__merge__: /src/api/legacy_comp_method.yaml
+__merge__: /src/api/comp_method.yaml
 
 name: celloracle
-namespace: "grn_methods"
-label: celloracle
-summary: "GRN inference using celloracle"
+label: CellOracle
+summary: GRN inference using CellOracle.
 description: |
-  GRN inference using celloracle.
+  Builds a base GRN from ATAC peaks and TF motifs, then fits it to RNA with regularised regression.
+references:
+  doi: 10.1038/s41586-022-05688-9
 links:
-  documentation: https://morris-lab.github.io/CellOracle.documentation/   
+  documentation: https://morris-lab.github.io/CellOracle.documentation/
+  repository: https://github.com/morris-lab/CellOracle
+info:
+  preferred_normalization: counts
+  requires_atac: true
+
 arguments:
   - name: --base_grn
     type: file
@@ -38,4 +44,4 @@ runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [onedaytime, highmem, midcpu]
+      label: [veryhightime, highmem, midcpu]

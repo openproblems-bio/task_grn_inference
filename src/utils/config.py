@@ -175,6 +175,11 @@ DATASET_GROUPS = {
         "loose_match": ["perturbation"],
         "cv": ["perturbation"],
     },
+    "norman": {
+        "match": ["perturbation"],
+        "loose_match": ["perturbation"],
+        "cv": ["perturbation"],
+    },
     "xaira_HEK293T": {
         "match": ["perturbation"],
         "loose_match": ["perturbation"],
@@ -253,6 +258,22 @@ DATASETS_CV_GROUPS = {
     'MSCIC': 'donor_id',
     'soundlife': 'donor_id',
     'soundlife_vaccine': 'donor_id',
+}
+
+# Inputs of process_datasets. rna and rna_all: always. evaluation: evaluation_data/{ds}_{format}.h5ad.
+# DE (tf_recovery) and evaluation_sc (ws_distance) follow from DATASETS_METRICS.
+DATASETS_INPUTS = {
+    'op':                {'evaluation': 'bulk', 'atac': True},
+    '300BCG':            {'evaluation': 'bulk', 'train_sc': True},
+    'parsebioscience':   {'evaluation': 'bulk', 'train_sc': True},
+    'nakatake':          {'evaluation': 'bulk'},
+    'replogle':          {'evaluation': 'bulk', 'train_sc': True},
+    'norman':            {'evaluation': 'bulk', 'train_sc': True},
+    'xaira_HEK293T':     {'evaluation': 'bulk', 'train_sc': True},
+    'xaira_HCT116':      {'evaluation': 'bulk', 'train_sc': True},
+    'MSCIC':             {'evaluation': 'sc', 'atac': True},
+    'soundlife':         {'evaluation': 'sc'},
+    'soundlife_vaccine': {'evaluation': 'sc'},
 }
 
 
@@ -401,7 +422,14 @@ def generate_config_env(output_path='src/utils/config.env'):
             var_name = f"METRICS_{dataset}"
             metrics_str = ",".join(metrics)
             f.write(f'{var_name}="{metrics_str}"\n')
-    
+
+        f.write("\n# process_datasets inputs\n")
+        for dataset, inputs in DATASETS_INPUTS.items():
+            f.write(f'EVALUATION_{dataset}="{inputs["evaluation"]}"\n')
+            for k in ('atac', 'train_sc'):
+                if inputs.get(k):
+                    f.write(f'{k.upper()}_{dataset}=1\n')
+
     print(f"Config file generated at: {output_path}")
     return output_path
 

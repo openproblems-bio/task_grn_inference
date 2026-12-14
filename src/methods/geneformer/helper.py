@@ -1042,11 +1042,11 @@ def main(par):
 
     ## GETTING DATA
 
-    adata = sc.read(par["rna"], backed="r")
+    adata = sc.read(par["input_train"], backed="r")
 
     if adata.uns["dataset_id"] in ["replogle", "xaira_HCT116", "xaira_HEK293T"]:
         train_perturbs = adata.obs["perturbation"].unique()
-        tf_all = np.loadtxt(par["tf_all"], dtype=str)
+        tf_all = np.loadtxt(par["input_tf_all"], dtype=str)
         train_perturbs = np.intersect1d(tf_all, train_perturbs)
         train_perturbs = train_perturbs[:100]  # limit to 100 perturbations
         mask = adata.obs["perturbation"].isin(train_perturbs)
@@ -1200,7 +1200,7 @@ def main(par):
         net = net[net["weight"] != 0]
 
         # - subset to TFs
-        tfs = set(np.loadtxt(par["tf_all"], dtype=str))
+        tfs = set(np.loadtxt(par["input_tf_all"], dtype=str))
 
         net = net[net["source"].isin(tfs)]
 
@@ -1215,6 +1215,6 @@ def main(par):
         else:
             net_all = pd.concat([net_all, net], axis=0)
 
-    print(f"Writing results to {par['prediction']}")
+    print(f"Writing results to {par['output']}")
     net_all = net_all.astype(str)
     return net_all

@@ -11,11 +11,11 @@ import anndata as ad
 
 def format_data(par):
   print('Read data')
-  adata_rna = anndata.read_h5ad(par['rna'])
+  adata_rna = anndata.read_h5ad(par['input_train'])
   gene_names = adata_rna.var_names
 
   # Subsample cells if too many — pyscenic grn scales poorly beyond 25k cells
-  MAX_CELLS = 25000
+  MAX_CELLS = par['max_cells']
   if adata_rna.n_obs > MAX_CELLS:
       np.random.seed(42)
       idx = np.random.choice(adata_rna.n_obs, MAX_CELLS, replace=False)
@@ -39,7 +39,7 @@ def run_grn(par):
       "-o", str(par['expr_mat_adjacencies']),
       "--method", "grnboost2", 
       str(par['expression_data']),
-      par['tf_all']
+      par['input_tf_all']
   ]
   try:
     result = subprocess.run(command, check=True, capture_output=True, text=True)

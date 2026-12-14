@@ -15,9 +15,9 @@ torch.set_float32_matmul_precision("medium")
 
 ## VIASH START
 par = {
-    "rna": "resources/grn_benchmark/inference_data/op_rna.h5ad",
-    "tf_all": "resources/grn_benchmark/prior/tf_all.csv",
-    "prediction": "output/grn.h5ad",
+    "input_train": "resources_test/task_grn_inference/op/train.h5ad",
+    "input_tf_all": "resources_test/task_grn_inference/prior/tf_all.csv",
+    "output": "output/grn.h5ad",
     "filtration": "none",  #'top-k',
     "max_n_links": 50_000,
     "num_genes": 5000,
@@ -29,22 +29,18 @@ par = {
     "is_test": True,
     "how": "most var across",
 }
+meta = {'resources_dir': 'src/utils', 'name': 'scprint'}
 ## VIASH END
-try:
-    sys.path.append(meta["resources_dir"])
-    print(meta["resources_dir"])
-except:
-    meta = {"resources_dir": "src/utils"}
-    sys.path.append(meta["resources_dir"])
+sys.path.append(meta["resources_dir"])
 from util import efficient_melting, parse_args
 
 par = parse_args(par)
 
-adata = ad.read_h5ad(par["rna"], backed="r")
+adata = ad.read_h5ad(par["input_train"], backed="r")
 
 if adata.uns["dataset_id"] in ["replogle", "xaira_HCT116", "xaira_HEK293T"]:
     train_perturbs = adata.obs["perturbation"].unique()
-    tf_all = np.loadtxt(par["tf_all"], dtype=str)
+    tf_all = np.loadtxt(par["input_tf_all"], dtype=str)
     train_perturbs = np.intersect1d(tf_all, train_perturbs)
     train_perturbs = train_perturbs[:100]  # limit to 100 perturbations
     mask = adata.obs["perturbation"].isin(train_perturbs)
@@ -189,7 +185,7 @@ def main_sub(adata, model, par, cell_type):
     net = net[net["weight"] != 0]
 
     # - subset to TFs
-    tfs = set(np.loadtxt(par["tf_all"], dtype=str))
+    tfs = set(np.loadtxt(par["input_tf_all"], dtype=str))
 
     net = net[net["source"].isin(tfs)]
 
@@ -215,7 +211,7 @@ for i, cell_type in enumerate(adata.obs["cell_type"].unique()):
         net_all = pd.concat([net_all, net], axis=0)
 
 
-print(f"Writing results to {par['prediction']}")
+print(f"Writing results to {par['output']}")
 net_all = net_all.astype(str)
 output = ad.AnnData(
     X=None,
@@ -225,4 +221,4 @@ output = ad.AnnData(
         "prediction": net_all[["source", "target", "weight", "cell_type"]],
     },
 )
-output.write(par["prediction"])
+output.write(par["output"])

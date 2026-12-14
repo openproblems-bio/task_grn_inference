@@ -39,6 +39,10 @@ info:
     - type: s3
       path: s3://openproblems-data/resources_test/task_grn_inference/
       dest: resources_test/task_grn_inference
+    # old-format files: input of process_dataset and the not yet migrated metrics
+    - type: s3
+      path: s3://openproblems-data/resources_test/grn/grn_benchmark/
+      dest: resources_test/grn_benchmark
 
   readme:
     before_description: |

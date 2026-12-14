@@ -1,14 +1,18 @@
-__merge__: /src/api/legacy_comp_method.yaml
-
+__merge__: /src/api/comp_method.yaml
 
 name: scgpt
-namespace: "grn_methods"
+label: scGPT
+summary: GRN inference from scGPT attention maps.
+description: |
+  Uses attention weights of the pretrained scGPT foundation model as TF-gene link scores.
+references:
+  doi: 10.1038/s41592-024-02201-0
+links:
+  documentation: https://scgpt.readthedocs.io/
+  repository: https://github.com/bowang-lab/scGPT
 info:
-  label: scgpt
-  summary: "GRN inference using scGPT"
-  description: |
-    GRN inference using scGPT.
-  documentation_url: https://github.com/bowang-lab/scGPT/blob/main/tutorials/Tutorial_Attention_GRN.ipynb 
+  preferred_normalization: counts
+
 arguments:
   - name: --batch_size
     type: integer
@@ -22,10 +26,14 @@ arguments:
     type: integer
     direction: input
     default: 5000
+    info:
+      test_default: 500
   - name: --max_cells
     type: integer
     direction: input
     default: 1000
+    info:
+      test_default: 100
 
 resources:
   - type: python_script
@@ -54,7 +62,6 @@ engines:
 
 runners:
   - type: executable
-    docker_run_args: --gpus all
   - type: nextflow
     directives:
-      label: [midtime, highmem, midcpu, biggpu]
+      label: [midtime, highmem, midcpu, gpu]

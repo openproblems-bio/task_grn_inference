@@ -1,0 +1,16 @@
+type: file
+example: resources_test/task_grn_inference/op/rna_all.h5ad
+label: RNA (all samples)
+summary: Bulk RNA data of all samples, inference and evaluation. Only used by the positive control.
+info:
+  format:
+    type: h5ad
+    layers:
+      - {type: double, name: normalized, description: "Normalized expression", required: true}
+    obs:
+      - {type: string, name: cell_type, description: "Cell type", required: false}
+      - {type: string, name: donor_id, description: "Donor id", required: false}
+      - {type: string, name: perturbation, description: "Perturbation name", required: false}
+    uns:
+      - {type: string, name: dataset_id, description: "A unique identifier for the dataset", required: true}
+      - {type: string, name: normalization_id, description: "Which normalization was used", required: true}

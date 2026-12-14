@@ -16,31 +16,32 @@ Sys.setenv("AWS_ACCESS_KEY_ID" = "",
 
 ## VIASH START
 par <- list(
-  rna = "resources_test/grn_benchmark/inference_data/op_rna.h5ad",
-  atac = "resources_test/grn_benchmark/inference_data/op_atac.h5ad",
+  input_train = "resources_test/task_grn_inference/op/train.h5ad",
+  input_train_atac = "resources_test/task_grn_inference/op/train_atac.h5ad",
   temp_dir =  "output/figr/",
   cell_topic = "resources_test/grn_benchmark/prior/cell_topic_op.csv",
   num_workers = 5,
   n_topics = 48,
   peak_gene = "output/figr/peak_gene.csv",
-  prediction= "output/figr/figr.h5ad"
+  output= "output/figr/figr.h5ad"
 )
 ## VIASH END
 args <- commandArgs(trailingOnly = TRUE)
 for (i in seq_along(args)) {
   if (args[i] == "--rna" && (i+1) <= length(args)) {
-    par$rna <- args[i+1]
+    par$input_train <- args[i+1]
   } else if (args[i] == "--atac" && (i+1) <= length(args)) {
-    par$atac <- args[i+1]
+    par$input_train_atac <- args[i+1]
   } 
   else if (args[i] == "--prediction" && (i+1) <= length(args)) {
-    par$prediction <- args[i+1]
+    par$output <- args[i+1]
   }
 }
 
 dir.create(par$temp_dir, recursive = TRUE, showWarnings = TRUE)
 
-adata <- anndata::read_h5ad(par$rna)
+adata <- anndata::read_h5ad(par$input_train)
+if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
 dataset_id = adata$uns$dataset_id
 
 # default local path
@@ -98,7 +99,8 @@ colnames(rna) <- adata$obs_names
 
 
 # ---------------- create summary experiment for atac 
-adata <- anndata::read_h5ad(par$atac)
+adata <- anndata::read_h5ad(par$input_train_atac)
+if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
 counts <- t(adata$X)  # Transpose to match R's column-major order
 rownames(counts) <- rownames(adata$var)
 colnames(counts) <- rownames(adata$obs)
@@ -294,10 +296,10 @@ filter_net <- function(par) {
   )
 
   print(output)
-  print(par$prediction)
+  print(par$output)
   print(output$uns$dataset_id)
-  anndata::write_h5ad(output, par$prediction)
-  # output$write_h5ad(par$prediction, compression = "gzip")
+  anndata::write_h5ad(output, par$output)
+  # output$write_h5ad(par$output, compression = "gzip")
 }
 
 

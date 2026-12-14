@@ -1,15 +1,25 @@
-__merge__: /src/api/legacy_comp_method.yaml
-
+__merge__: /src/api/comp_method.yaml
 
 name: portia
-namespace: "grn_methods"
+label: PORTIA
+summary: GRN inference using PORTIA.
+description: |
+  PORTIA infers GRNs by robust precision matrix estimation and power transforms.
+references:
+  doi: 10.1093/bioinformatics/btac178
+links:
+  documentation: https://github.com/AntoinePassemiers/PORTIA
+  repository: https://github.com/AntoinePassemiers/PORTIA
 info:
-  label: portia
-  summary: "GRN inference using PORTIA"
-  description: |
-    GRN inference using PORTIA.
-  documentation_url: https://github.com/AntoinePassemiers/PORTIA
+  preferred_normalization: counts
 
+arguments:
+  - name: --max_cells
+    type: integer
+    default: 25000
+    description: Subsample to at most this many cells (runtime bound).
+    info:
+      test_default: 100
 
 resources:
   - type: python_script

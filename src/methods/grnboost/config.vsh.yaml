@@ -1,15 +1,25 @@
-__merge__: /src/api/legacy_comp_method.yaml
-
+__merge__: /src/api/comp_method.yaml
 
 name: grnboost
-namespace: "grn_methods"
+label: GRNBoost2
+summary: GRN inference using GRNBoost2.
+description: |
+  GRNBoost2 infers TF-target links with gradient boosting regression (arboreto).
+references:
+  doi: 10.1093/bioinformatics/bty916
+links:
+  documentation: https://arboreto.readthedocs.io/en/latest/algorithms.html#grnboost2
+  repository: https://github.com/aertslab/arboreto
 info:
-  label: grnboost
-  summary: "GRN inference using GRNBoost2"
-  description: |
-    GRN inference using GRNBoost2.
-  documentation_url: https://arboreto.readthedocs.io/en/latest/algorithms.html#grnboost2
+  preferred_normalization: log_cp10k
 
+arguments:
+  - name: --max_cells
+    type: integer
+    default: 25000
+    description: Subsample to at most this many cells (runtime bound).
+    info:
+      test_default: 100
 
 resources:
   - type: python_script
@@ -17,7 +27,7 @@ resources:
   - path: /src/utils/util.py
     dest: util.py
   - path: helper.py
-    
+
 engines:
   - type: docker
     image: aertslab/pyscenic:0.12.1
@@ -25,10 +35,8 @@ engines:
     setup:
       - type: python
         packages: [ anndata==0.11.4 ]
-
-
 runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [veryhighmem, midcpu, onedaytime]
+      label: [veryhightime, veryhighmem, midcpu]

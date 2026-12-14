@@ -1,11 +1,15 @@
-__merge__: ../../api/legacy_comp_control_method.yaml
+__merge__: ../../api/comp_control_method.yaml
 
 name: negative_control
+label: Negative control
+summary: Randomly assigned TF-target links.
+description: |
+  Randomly assigns signed links between TFs and genes, to give near random performance.
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: Negative control
-  summary: Source-target links based on random assignment
-  description: |
-    Randomly assigns regulatory links to tf-target links with a given tf and target list. This is to perform near random.
+  preferred_normalization: log_cp10k
 
 resources:
   - type: python_script
@@ -19,6 +23,7 @@ engines:
     setup:
       - type: python
         packages: [  ]
+  - type: native
 runners:
   - type: executable
   - type: nextflow

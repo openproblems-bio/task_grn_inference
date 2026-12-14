@@ -28,6 +28,19 @@ argument_groups:
         type: file
         required: false
         direction: input
+      - name: --input_rna_all
+        type: file
+        required: false
+        direction: input
+      - name: --input_train_sc
+        type: file
+        required: false
+        direction: input
+      - name: --metric_ids
+        type: string
+        multiple: true
+        required: true
+        direction: input
       - name: --input_tf_all
         type: file
         required: false
@@ -53,6 +66,14 @@ argument_groups:
         direction: output
       - name: --output_solution_sc
         __merge__: /src/api/file_solution_sc.yaml
+        required: false
+        direction: output
+      - name: --output_rna_all
+        __merge__: /src/api/file_rna_all.yaml
+        required: false
+        direction: output
+      - name: --output_train_sc
+        __merge__: /src/api/file_train_sc.yaml
         required: false
         direction: output
       - name: --output_ws_background

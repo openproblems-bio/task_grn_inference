@@ -37,4 +37,4 @@ echo $python_args
 # use it to source the right conda.sh so `conda activate genernbi` resolves correctly.
 source "$("$CONDA_EXE" info --base)/etc/profile.d/conda.sh"
 conda activate genernbi
-python src/methods/${method}/script.py $python_args
+python src/control_methods/${method}/script.py $python_args

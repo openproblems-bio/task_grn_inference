@@ -11,11 +11,11 @@ os.environ['OMP_NUM_THREADS'] = '1'
 
 ## VIASH START
 par = {
-  "rna": "resources/grn_benchmark/inference_data/op_rna.h5ad",
-  "atac": "resources/grn_benchmark/inference_data/op_atac.h5ad",
+  "input_train": "resources_test/task_grn_inference/op/train.h5ad",
+  "input_train_atac": "resources_test/task_grn_inference/op/train_atac.h5ad",
   "temp_dir": 'output/scglue_new/',
   "num_workers": 20,
-  "prediction": "output/scglue_new/scglue.h5ad",
+  "output": "output/scglue_new/scglue.h5ad",
   "max_n_links": 50000,
   "nes_threshold": 0,
   "rank_threshold": 10000,
@@ -23,6 +23,8 @@ par = {
   'normalize': False,
   'extend_range': 150000
 }
+meta = {'resources_dir': 'src/methods/scglue', 'name': 'scglue'}
+sys.path.append('src/utils')  # util.py (local runs)
 ## VIASH END
 
 import sys
@@ -34,22 +36,14 @@ par['annotation_file'] = f"{par['temp_dir']}/gencode.v45.annotation.gtf.gz"
 par['motif_file'] = f"{par['temp_dir']}/ENCODE-TF-ChIP-hg38.bed.gz"
 # par['motif_file'] = f"output/db/jaspar_encode.bed.gz"
 
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    meta= {
-        "util_dir": 'src/utils/',
-        "resources_dir": 'src/methods/multi_omics/scglue'
-    }
-    sys.path.append(meta["util_dir"])
-    sys.path.append(meta["resources_dir"])
+sys.path.append(meta["resources_dir"])
 from helper import main 
 from util import parse_args, process_links
 par = parse_args(par)
 
 
 if __name__ == '__main__':
-    adata = ad.read_h5ad(par['rna'], backed='r')
+    adata = ad.read_h5ad(par['input_train'], backed='r')
     
     print(par)
     net = main(par)
@@ -58,7 +52,7 @@ if __name__ == '__main__':
     dataset_id = adata.uns['dataset_id']
     net = net.astype(str)
     output = ad.AnnData(X=None, uns={"method_id": 'scglue', "dataset_id": dataset_id, "prediction": net[["source", "target", "weight"]]})
-    output.write(par['prediction'])
+    output.write(par['output'])
 
 
 

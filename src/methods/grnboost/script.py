@@ -13,24 +13,19 @@ import anndata as ad
 
 ## VIASH START
 par = {
-  'rna': 'resources/grn_benchmark/inference_data/replogle_rna.h5ad',
-  "tf_all": 'resources/grn_benchmark/prior/tf_all.csv',
-  'prediction': 'resources/results/replogle/replogle.grnboost.grnboost.prediction.h5ad',
+  'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
+  "input_tf_all": 'resources_test/task_grn_inference/prior/tf_all.csv',
+  'output': 'output/grnboost.h5ad',
   'temp_dir': 'output/grnboost2',
   'num_workers': 20,
-  'seed': "32"
+  'seed': "32",
+  'max_cells': 25000
 }
+meta = {'resources_dir': 'src/methods/grnboost', 'name': 'grnboost'}
+sys.path.append('src/utils')  # util.py (local runs)
 ## VIASH END
 
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    meta = {
-      'util_dir': 'src/utils',
-      'helper_dir': 'src/methods/grnboost2',
-    }
-    sys.path.append(meta["util_dir"])
-    sys.path.append(meta["helper_dir"])
+sys.path.append(meta["resources_dir"])
 from util import process_links, parse_args
 from helper import format_data, run_grn
 
@@ -51,12 +46,12 @@ def main(par):
   return network
   
 if __name__=='__main__':
-  dataset_id = ad.read_h5ad(par['rna'], backed='r').uns['dataset_id']
+  dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
   net = main(par)
   
   net['weight'] = net['weight'].astype(str)
   output = ad.AnnData(X=None, uns={"method_id": "grnboost", "dataset_id": dataset_id, "prediction": net[["source", "target", "weight"]]})
-  output.write(par['prediction'])
+  output.write(par['output'])
 
 
 

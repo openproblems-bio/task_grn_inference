@@ -4,20 +4,20 @@ library(dplyr)
 
 ## VIASH START
 par <- list(
-  rna = 'resources/grn_benchmark/inference_data/rna.h5ad',
-  prediction = 'resources/grn_models/ppcor.h5ad',
-  tf_all = 'resources/grn_benchmark/prior/tf_all.csv',
+  input_train = 'resources_test/task_grn_inference/op/train.h5ad',
+  output = 'output/ppcor.h5ad',
+  input_tf_all = 'resources_test/task_grn_inference/prior/tf_all.csv',
   max_n_links = 50000,
-  layer = 'lognorm'
+  max_cells = 25000
 )
 ## VIASH END
 args <- commandArgs(trailingOnly = TRUE)
 
 for (i in seq_along(args)) {
   if (args[i] == "--rna" && (i+1) <= length(args)) {
-    par$rna <- args[i+1]
+    par$input_train <- args[i+1]
   } else if (args[i] == "--prediction" && (i+1) <= length(args)) {
-    par$prediction <- args[i+1]
+    par$output <- args[i+1]
   } else if (args[i] == "--layer" && (i+1) <= length(args)) {
     par$layer <- args[i+1]
   }
@@ -26,13 +26,15 @@ for (i in seq_along(args)) {
 
 
 # input expression data
-tf_names <- scan(par$tf_all, what = "", sep = "\n")
+tf_names <- scan(par$input_tf_all, what = "", sep = "\n")
 
-ad <- anndata::read_h5ad(par$rna)
+ad <- anndata::read_h5ad(par$input_train)
 dataset_id = ad$uns$dataset_id
 
-# Determine which layer to use: prefer 'lognorm', fall back to 'X_norm', else error
-if (!is.null(ad$layers[["lognorm"]])) {
+# Determine which layer to use: prefer 'normalized', then 'lognorm', 'X_norm', else error
+if (!is.null(ad$layers[["normalized"]])) {
+  layer <- "normalized"
+} else if (!is.null(ad$layers[["lognorm"]])) {
   layer <- "lognorm"
 } else if (!is.null(ad$layers[["X_norm"]])) {
   layer <- "X_norm"
@@ -61,7 +63,7 @@ colnames(inputExpr) <- c(geneNames)
 X <- as.matrix(inputExpr)
 
 # Subsample cells if too many — pcor is O(n_cells^2) in memory
-MAX_CELLS <- 25000
+MAX_CELLS <- par$max_cells
 if (nrow(X) > MAX_CELLS) {
   set.seed(42)
   X <- X[sample(nrow(X), MAX_CELLS), ]
@@ -112,5 +114,5 @@ output <- AnnData(
 )
 
 print(output)
-output$write_h5ad(par$prediction, compression = "gzip")
+output$write_h5ad(par$output, compression = "gzip")
 print("Finished.")

@@ -1,14 +1,19 @@
-__merge__: /src/api/legacy_comp_method.yaml
-
+__merge__: /src/api/comp_method.yaml
 
 name: figr
-namespace: "grn_methods"
+label: FigR
+summary: GRN inference using FigR.
+description: |
+  Links peaks to genes (DORCs) from paired RNA and ATAC and scores TF regulation by motif enrichment and correlation.
+references:
+  doi: 10.1016/j.xgen.2022.100166
+links:
+  documentation: https://buenrostrolab.github.io/FigR/
+  repository: https://github.com/buenrostrolab/FigR
 info:
-  label: figr
-  summary: "GRN inference using figr"
-  description: |
-    GRN inference using figr.
-  documentation_url: https://buenrostrolab.github.io/FigR/articles/FigR_shareseq.html
+  preferred_normalization: counts
+  requires_atac: true
+
 arguments:
   - name: --peak_gene
     type: file
@@ -30,4 +35,4 @@ runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [twodaytime, veryveryhighmem, midcpu]
+      label: [veryhightime, twodaytime, veryhighmem, midcpu]

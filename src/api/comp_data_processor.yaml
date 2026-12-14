@@ -12,30 +12,49 @@ arguments:
     type: string
     required: true
     direction: input
+    info:
+      test_default: norman  # only the format of the DE and sc test files matters
   - name: --input_rna
     type: file
     required: true
     direction: input
+    example: resources_test/grn_benchmark/inference_data/op_rna.h5ad
   - name: --input_atac
     type: file
     required: false
     direction: input
+    example: resources_test/grn_benchmark/inference_data/op_atac.h5ad
   - name: --input_evaluation
     type: file
     required: true
     direction: input
+    example: resources_test/grn_benchmark/evaluation_data/op_bulk.h5ad
+    description: Evaluation matrix, bulk or single-cell depending on the dataset.
   - name: --input_evaluation_de
     type: file
     required: false
     direction: input
+    example: resources_test/grn_benchmark/evaluation_data/replogle_de.h5ad
   - name: --input_evaluation_sc
     type: file
     required: false
     direction: input
+    example: resources_test/grn_benchmark/evaluation_data/adamson_sc.h5ad
+  - name: --input_rna_all
+    type: file
+    required: false
+    direction: input
+    example: resources_test/grn_benchmark/evaluation_data/op_bulk.h5ad
+  - name: --input_train_sc
+    type: file
+    required: false
+    direction: input
+    example: resources_test/grn_benchmark/inference_data/op_rna.h5ad
   - name: --input_tf_all
     type: file
     required: false
     direction: input
+    example: resources_test/grn_benchmark/prior/tf_all.csv
     description: TF list, needed to compute the WS background.
   - name: --output_train
     __merge__: file_train.yaml
@@ -55,6 +74,14 @@ arguments:
     direction: output
   - name: --output_solution_sc
     __merge__: file_solution_sc.yaml
+    required: false
+    direction: output
+  - name: --output_rna_all
+    __merge__: file_rna_all.yaml
+    required: false
+    direction: output
+  - name: --output_train_sc
+    __merge__: file_train_sc.yaml
     required: false
     direction: output
   - name: --output_ws_background

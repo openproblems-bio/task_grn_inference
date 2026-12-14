@@ -22,7 +22,9 @@ def manage_layer(adata, par):
     if 'layer' in par:
         layer = par['layer']
     else:
-        if 'lognorm' in adata.layers:
+        if 'normalized' in adata.layers:
+            layer = 'normalized'
+        elif 'lognorm' in adata.layers:
             layer = 'lognorm'
         elif 'X_norm' in adata.layers:
             layer = 'X_norm'
@@ -108,6 +110,11 @@ def parse_args(par):
     for k, v in vars(args).items():
         if v is not None:
             par[k] = v
+    # old flags used by the run_local.sh scripts, for components on the new API
+    for old, new in dict(rna='input_train', rna_all='input_rna_all', atac='input_train_atac',
+                         tf_all='input_tf_all', prediction='output').items():
+        if getattr(args, old) is not None and new in par:
+            par[new] = getattr(args, old)
     return par
 
 def verbose_print(verbose_level, message, level):
@@ -270,7 +277,7 @@ def corr_net(adata, tf_all, par) -> pd.DataFrame:
     net = efficient_melting(net, gene_names, symmetric=True)
 
     # - subset to known TFs
-    if par["apply_tf_methods"]:
+    if par.get("apply_tf_methods", True):
         tf_all = np.intersect1d(tf_all, gene_names)
         net = net[net["source"].isin(tf_all)]
 
