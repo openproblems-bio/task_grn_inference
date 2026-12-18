@@ -1042,7 +1042,7 @@ def main(par):
 
     ## GETTING DATA
 
-    adata = sc.read(par["input_train"], backed="r")
+    adata = ad.read_zarr(par["input_train"])  # ponytail: zarr has no backed mode, loads fully
 
     if adata.uns["dataset_id"] in ["replogle", "xaira_HCT116", "xaira_HEK293T"]:
         train_perturbs = adata.obs["perturbation"].unique()
