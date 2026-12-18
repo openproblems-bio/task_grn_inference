@@ -57,13 +57,13 @@ resources:
   - path: helper.py
   
 engines:
-  - type: native
   - type: docker
     image: ghcr.io/openproblems-bio/base_python:1.0.4
     __merge__: /src/api/base_requirements.yaml
     setup:
       - type: python
         packages: [numpy==1.26.4 ]
+  - type: native
 runners:
   - type: executable
   - type: nextflow

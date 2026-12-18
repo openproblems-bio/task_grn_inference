@@ -37,8 +37,8 @@ info:
   task_template_version: 2.0.0
   image: thumbnail.svg
   test_resources:
-    # resources_test/{task_grn_inference,grn_benchmark}
-    - path: lamin://openproblems-bio/openproblems-staging/collection/ZNxAFEos7qiKEKY90000
+    # resources_test/{task_grn_inference,grn_benchmark,grn_models}
+    - path: lamin://openproblems-bio/openproblems-staging/collection/ZNxAFEos7qiKEKY90001
       dest: resources_test
       strip_prefix: task_grn_inference/test_resources/
 

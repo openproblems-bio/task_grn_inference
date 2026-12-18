@@ -1,5 +1,11 @@
 set.seed(42)
 options(future.globals.maxSize = 8 * 1024^3)  # 8 GiB — needed for large datasets (e.g. DOGMA 79k cells)
+# anndata.zarr -> temporary h5ad, read with the usual anndata::read_h5ad
+read_zarr <- function(path) {
+  tmp <- tempfile(fileext = ".h5ad")
+  reticulate::import("anndata")$read_zarr(path)$write_h5ad(tmp)
+  anndata::read_h5ad(tmp)
+}
 suppressPackageStartupMessages(library(Seurat))
 suppressPackageStartupMessages(library(Signac))
 suppressPackageStartupMessages(library(Matrix))
@@ -106,7 +112,7 @@ print('Donwnloading resources finished')
 
 if (par$forceRerun | !file.exists(file_seurat)) {
  # read rna 
-  adata <- reticulate::import("anndata")$read_zarr(par$input_train)
+  adata <- read_zarr(par$input_train)
   if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
   dataset_id <- adata$uns$dataset_id
 
@@ -119,7 +125,7 @@ if (par$forceRerun | !file.exists(file_seurat)) {
  
  print('Seurat object created for rna')
  # RangedSummarizedExperiment for atac
-  adata <- reticulate::import("anndata")$read_zarr(par$input_train_atac)
+  adata <- read_zarr(par$input_train_atac)
   if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
   counts <- t(adata$X)  # Transpose to match R's column-major order
   rownames(counts) <- rownames(adata$var)
@@ -187,7 +193,7 @@ print('Seurat object created for atac')
     dataset_id <- seurat_object@misc$dataset_id
   } else {
     # If not found in Seurat object, read from original RNA file
-    adata <- reticulate::import("anndata")$read_zarr(par$input_train)
+    adata <- read_zarr(par$input_train)
     if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
     dataset_id <- adata$uns$dataset_id
   }

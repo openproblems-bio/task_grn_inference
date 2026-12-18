@@ -1,4 +1,10 @@
 library(dplyr)
+# anndata.zarr -> temporary h5ad, read with the usual anndata::read_h5ad
+read_zarr <- function(path) {
+  tmp <- tempfile(fileext = ".h5ad")
+  reticulate::import("anndata")$read_zarr(path)$write_h5ad(tmp)
+  anndata::read_h5ad(tmp)
+}
 library(FNN)
 library(chromVAR)
 library(doParallel)
@@ -40,7 +46,7 @@ for (i in seq_along(args)) {
 
 dir.create(par$temp_dir, recursive = TRUE, showWarnings = TRUE)
 
-adata <- reticulate::import("anndata")$read_zarr(par$input_train)
+adata <- read_zarr(par$input_train)
 if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
 dataset_id = adata$uns$dataset_id
 
@@ -99,7 +105,7 @@ colnames(rna) <- adata$obs_names
 
 
 # ---------------- create summary experiment for atac 
-adata <- reticulate::import("anndata")$read_zarr(par$input_train_atac)
+adata <- read_zarr(par$input_train_atac)
 if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
 counts <- t(adata$X)  # Transpose to match R's column-major order
 rownames(counts) <- rownames(adata$var)

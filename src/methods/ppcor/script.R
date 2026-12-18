@@ -1,4 +1,10 @@
 library(ppcor)
+# anndata.zarr -> temporary h5ad, read with the usual anndata::read_h5ad
+read_zarr <- function(path) {
+  tmp <- tempfile(fileext = ".h5ad")
+  reticulate::import("anndata")$read_zarr(path)$write_h5ad(tmp)
+  anndata::read_h5ad(tmp)
+}
 library(anndata)
 library(dplyr)
 
@@ -28,7 +34,7 @@ for (i in seq_along(args)) {
 # input expression data
 tf_names <- scan(par$input_tf_all, what = "", sep = "\n")
 
-ad <- reticulate::import("anndata")$read_zarr(par$input_train)
+ad <- read_zarr(par$input_train)
 dataset_id = ad$uns$dataset_id
 
 # Determine which layer to use: prefer 'normalized', then 'lognorm', 'X_norm', else error
