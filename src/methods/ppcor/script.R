@@ -11,6 +11,8 @@ for d in (a.obs, a.var):
         s = d[c]
         if s.dtype == 'category': d[c] = s.cat.set_categories(s.cat.categories.astype(object))
         elif s.dtype == 'string': d[c] = s.astype(object)
+for k in a.layers:  # dense: R anndata fails on sparse dimnames; script densifies anyway
+    if hasattr(a.layers[k], 'toarray'): a.layers[k] = a.layers[k].toarray()
 a.write_h5ad('%s')", path, tmp))
   anndata::read_h5ad(tmp)
 }
