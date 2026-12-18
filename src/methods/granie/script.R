@@ -3,7 +3,14 @@ options(future.globals.maxSize = 8 * 1024^3)  # 8 GiB — needed for large datas
 # anndata.zarr -> temporary h5ad, read with the usual anndata::read_h5ad
 read_zarr <- function(path) {
   tmp <- tempfile(fileext = ".h5ad")
-  reticulate::import("anndata")$read_zarr(path)$write_h5ad(tmp)
+  # string columns -> object: anndata 0.10 cannot write pandas string arrays to h5ad
+  reticulate::py_run_string(sprintf("import anndata as ad
+a = ad.read_zarr('%s')
+for d in (a.obs, a.var):
+    d.index = d.index.astype(object)
+    for c in d.columns:
+        if d[c].dtype == 'string': d[c] = d[c].astype(object)
+a.write_h5ad('%s')", path, tmp))
   anndata::read_h5ad(tmp)
 }
 suppressPackageStartupMessages(library(Seurat))

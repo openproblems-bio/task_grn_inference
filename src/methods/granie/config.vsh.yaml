@@ -156,6 +156,9 @@ engines:
   - type: docker
     # image: chrarnold84/granieverse:v1.3
     image: janursa/granie:01.04.2025
+    setup:
+      - type: python
+        github: [openproblems-bio/core#subdirectory=packages/python/openproblems]  # image has an old version
 
     # image: openproblems/base_r:1
     # setup:
