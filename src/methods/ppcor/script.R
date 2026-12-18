@@ -8,7 +8,9 @@ a = ad.read_zarr('%s')
 for d in (a.obs, a.var):
     d.index = d.index.astype(object)
     for c in d.columns:
-        if d[c].dtype == 'string': d[c] = d[c].astype(object)
+        s = d[c]
+        if s.dtype == 'category': d[c] = s.cat.set_categories(s.cat.categories.astype(object))
+        elif s.dtype == 'string': d[c] = s.astype(object)
 a.write_h5ad('%s')", path, tmp))
   anndata::read_h5ad(tmp)
 }
