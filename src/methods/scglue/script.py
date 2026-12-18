@@ -11,11 +11,11 @@ os.environ['OMP_NUM_THREADS'] = '1'
 
 ## VIASH START
 par = {
-  "input_train": "resources_test/task_grn_inference/op/train.h5ad",
-  "input_train_atac": "resources_test/task_grn_inference/op/train_atac.h5ad",
+  "input_train": "resources_test/task_grn_inference/op/train.anndata.zarr",
+  "input_train_atac": "resources_test/task_grn_inference/op/train_atac.anndata.zarr",
   "temp_dir": 'output/scglue_new/',
   "num_workers": 20,
-  "output": "output/scglue_new/scglue.h5ad",
+  "output": "output/scglue_new/scglue.anndata.zarr",
   "max_n_links": 50000,
   "nes_threshold": 0,
   "rank_threshold": 10000,
@@ -43,7 +43,7 @@ par = parse_args(par)
 
 
 if __name__ == '__main__':
-    adata = ad.read_h5ad(par['input_train'], backed='r')
+    adata = ad.read_zarr(par['input_train'])
     
     print(par)
     net = main(par)
@@ -52,7 +52,7 @@ if __name__ == '__main__':
     dataset_id = adata.uns['dataset_id']
     net = net.astype(str)
     output = ad.AnnData(X=None, uns={"method_id": 'scglue', "dataset_id": dataset_id, "prediction": net[["source", "target", "weight"]]})
-    output.write(par['output'])
+    output.write_zarr(par['output'])
 
 
 

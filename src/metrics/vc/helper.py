@@ -421,7 +421,7 @@ def main(par):
     assert 'is_control' in adata.obs.columns, "'is_control' column is required in the dataset for perturbation evaluation"
     assert adata.obs['is_control'].sum() > 0, "'is_control' column must contain at least one True value for control samples"
     dataset_id = adata.uns['dataset_id']
-    method_id = ad.read_h5ad(par['prediction'], backed='r').uns['method_id']
+    method_id = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction']).uns['method_id']
     
     # Configure dataset-specific groups
     par['cv_groups'] = DATASET_GROUPS[dataset_id]['cv']

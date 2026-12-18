@@ -12,7 +12,7 @@ import argparse
 
 ## VIASH START
 par = {
-  'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
+  'input_train': 'resources_test/task_grn_inference/op/train.anndata.zarr',
   'input_tf_all': 'resources_test/task_grn_inference/prior/tf_all.csv',
   'output': 'output/portia.csv',
   'max_n_links': 50000,
@@ -30,7 +30,7 @@ par = parse_args(par)
 
 def main(par):
   print('Reading data')
-  adata_rna = anndata.read_h5ad(par['input_train'])
+  adata_rna = anndata.read_zarr(par['input_train'])
   if adata_rna.X is None: adata_rna.X = adata_rna.layers['counts']
 
   gene_names = adata_rna.var_names
@@ -70,14 +70,14 @@ def main(par):
 
 
 if __name__ == '__main__':
-    dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
+    dataset_id = ad.read_zarr(par['input_train']).uns['dataset_id']
 
     os.makedirs(par['temp_dir'], exist_ok=True)
-    adata = ad.read_h5ad(par['input_train'])
+    adata = ad.read_zarr(par['input_train'])
 
     net = main(par)
 
     print('Output GRN')
     net['weight'] = net['weight'].astype(str)
     output = ad.AnnData(X=None, uns={"method_id": 'portia', "dataset_id": dataset_id, "prediction": net[["source", "target", "weight"]]})
-    output.write(par['output'])
+    output.write_zarr(par['output'])

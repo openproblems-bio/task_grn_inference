@@ -353,7 +353,7 @@ def main(par):
     # Load data
     adata = ad.read_h5ad(par['evaluation_data'])
     dataset_id = adata.uns['dataset_id']
-    method_id = ad.read_h5ad(par['prediction'], backed='r').uns['method_id']
+    method_id = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction']).uns['method_id']
     
     # Manage layer
     layer = manage_layer(adata, par)

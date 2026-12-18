@@ -23,8 +23,8 @@ suppressPackageStartupMessages(library(anndata))
 
 ## VIASH START
 par <- list(
-  input_train = "resources_test/task_grn_inference/op/train.h5ad",
-  input_train_atac = "resources_test/task_grn_inference/op/train_atac.h5ad",
+  input_train = "resources_test/task_grn_inference/op/train.anndata.zarr",
+  input_train_atac = "resources_test/task_grn_inference/op/train_atac.anndata.zarr",
   preprocessing_clusteringMethod = 1, # Seurat::FindClusters: (1 = original Louvain algorithm, 2 = Louvain algorithm with multilevel refinement, 3 = SLM algorithm, 4 = Leiden algorithm)
   preprocessing_clusterResolution = 14, # Typically between 5 and 20
   preprocessing_RNA_nDimensions = 50, # Default 50
@@ -106,7 +106,7 @@ print('Donwnloading resources finished')
 
 if (par$forceRerun | !file.exists(file_seurat)) {
  # read rna 
-  adata <- anndata::read_h5ad(par$input_train)
+  adata <- reticulate::import("anndata")$read_zarr(par$input_train)
   if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
   dataset_id <- adata$uns$dataset_id
 
@@ -119,7 +119,7 @@ if (par$forceRerun | !file.exists(file_seurat)) {
  
  print('Seurat object created for rna')
  # RangedSummarizedExperiment for atac
-  adata <- anndata::read_h5ad(par$input_train_atac)
+  adata <- reticulate::import("anndata")$read_zarr(par$input_train_atac)
   if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
   counts <- t(adata$X)  # Transpose to match R's column-major order
   rownames(counts) <- rownames(adata$var)
@@ -187,7 +187,7 @@ print('Seurat object created for atac')
     dataset_id <- seurat_object@misc$dataset_id
   } else {
     # If not found in Seurat object, read from original RNA file
-    adata <- anndata::read_h5ad(par$input_train)
+    adata <- reticulate::import("anndata")$read_zarr(par$input_train)
     if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
     dataset_id <- adata$uns$dataset_id
   }
@@ -315,5 +315,5 @@ output <- AnnData(
 
 print(output)
 cat("Checking output$uns$dataset_id:", output$uns$dataset_id, "\n")
-output$write_h5ad(par$output, compression = "gzip")
+reticulate::r_to_py(output)$write_zarr(par$output)
 quit(status = 0)  # force clean exit before R/reticulate cleanup triggers harmless parse errors

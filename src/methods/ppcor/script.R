@@ -4,7 +4,7 @@ library(dplyr)
 
 ## VIASH START
 par <- list(
-  input_train = 'resources_test/task_grn_inference/op/train.h5ad',
+  input_train = 'resources_test/task_grn_inference/op/train.anndata.zarr',
   output = 'output/ppcor.h5ad',
   input_tf_all = 'resources_test/task_grn_inference/prior/tf_all.csv',
   max_n_links = 50000,
@@ -28,7 +28,7 @@ for (i in seq_along(args)) {
 # input expression data
 tf_names <- scan(par$input_tf_all, what = "", sep = "\n")
 
-ad <- anndata::read_h5ad(par$input_train)
+ad <- reticulate::import("anndata")$read_zarr(par$input_train)
 dataset_id = ad$uns$dataset_id
 
 # Determine which layer to use: prefer 'normalized', then 'lognorm', 'X_norm', else error
@@ -114,5 +114,5 @@ output <- AnnData(
 )
 
 print(output)
-output$write_h5ad(par$output, compression = "gzip")
+reticulate::r_to_py(output)$write_zarr(par$output)
 print("Finished.")

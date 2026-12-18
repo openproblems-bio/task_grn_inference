@@ -11,9 +11,9 @@ from scipy.sparse import csr_matrix
 
 ## VIASH START
 par = {
-    "input_train": "resources_test/task_grn_inference/op/train.h5ad",
+    "input_train": "resources_test/task_grn_inference/op/train.anndata.zarr",
     "input_tf_all": "resources_test/task_grn_inference/prior/tf_all.csv",
-    "output": "output/scgpt/prediction.h5ad",
+    "output": "output/scgpt/prediction.anndata.zarr",
     "max_n_links": 50000,
     "batch_size": 16,
     "temp_dir": "output/scgpt/",
@@ -169,4 +169,4 @@ if __name__ == "__main__":
             "prediction": net_all[["source", "target", "weight", "cell_type"]],
         },
     )
-    output.write(par["output"])
+    output.write_zarr(par["output"])

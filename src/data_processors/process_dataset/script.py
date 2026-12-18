@@ -17,9 +17,9 @@ par = {
     'input_train_sc': None,
     'input_tf_all': 'resources_test/grn_benchmark/prior/tf_all.csv',
     'metric_ids': ['regression', 'tf_binding'],
-    'output_train': 'output/op/train.h5ad',
-    'output_train_atac': 'output/op/train_atac.h5ad',
-    'output_solution': 'output/op/solution.h5ad',
+    'output_train': 'output/op/train.anndata.zarr',
+    'output_train_atac': 'output/op/train_atac.anndata.zarr',
+    'output_solution': 'output/op/solution.anndata.zarr',
     'output_solution_de': None,
     'output_solution_sc': None,
     'output_rna_all': None,
@@ -32,6 +32,10 @@ sys.path.append(meta['resources_dir'])
 from helper import ws_background
 
 NORM_LAYERS = ('X_norm', 'lognorm')
+
+
+def read(path):  # source files: h5ad locally, anndata.zarr on Lamin
+    return ad.read_zarr(path) if path.endswith('.zarr') else ad.read_h5ad(path)
 
 
 def is_integer(x):
@@ -76,29 +80,29 @@ for metric, arg in [('tf_recovery', 'input_evaluation_de'), ('ws_distance', 'inp
     assert metric not in metric_ids or par.get(arg), f'{metric} needs --{arg} ({dataset_id})'
 
 print('>> train (RNA)', flush=True)
-build(ad.read_h5ad(par['input_rna']), dataset_id).write_h5ad(par['output_train'], compression='gzip')
+build(read(par['input_rna']), dataset_id).write_zarr(par['output_train'])
 
 if par.get('input_atac') and par.get('output_train_atac'):
     print('>> train (ATAC)', flush=True)
-    atac = ad.read_h5ad(par['input_atac'])
-    build(atac, dataset_id, with_normalized=False).write_h5ad(par['output_train_atac'], compression='gzip')
+    atac = read(par['input_atac'])
+    build(atac, dataset_id, with_normalized=False).write_zarr(par['output_train_atac'])
 
 print('>> solution', flush=True)
-build(ad.read_h5ad(par['input_evaluation']), dataset_id, with_counts=False,
-      uns_extra={'metric_ids': list(metric_ids)}).write_h5ad(par['output_solution'], compression='gzip')
+build(read(par['input_evaluation']), dataset_id, with_counts=False,
+      uns_extra={'metric_ids': list(metric_ids)}).write_zarr(par['output_solution'])
 
 if par.get('input_rna_all') and par.get('output_rna_all'):
     print('>> rna_all', flush=True)
-    build(ad.read_h5ad(par['input_rna_all']), dataset_id, with_counts=False).write_h5ad(par['output_rna_all'], compression='gzip')
+    build(read(par['input_rna_all']), dataset_id, with_counts=False).write_zarr(par['output_rna_all'])
 
 if par.get('input_train_sc') and par.get('output_train_sc'):
     print('>> train (sc)', flush=True)
-    build(ad.read_h5ad(par['input_train_sc']), dataset_id).write_h5ad(par['output_train_sc'], compression='gzip')
+    build(read(par['input_train_sc']), dataset_id).write_zarr(par['output_train_sc'])
 
 if par.get('input_evaluation_sc') and par.get('output_solution_sc'):
     print('>> solution (sc)', flush=True)
-    solution_sc = build(ad.read_h5ad(par['input_evaluation_sc']), dataset_id, with_counts=False)
-    solution_sc.write_h5ad(par['output_solution_sc'], compression='gzip')
+    solution_sc = build(read(par['input_evaluation_sc']), dataset_id, with_counts=False)
+    solution_sc.write_zarr(par['output_solution_sc'])
 
     if par.get('output_ws_background'):
         print('>> ws background', flush=True)
@@ -109,7 +113,7 @@ if par.get('input_evaluation_sc') and par.get('output_solution_sc'):
 
 if par.get('input_evaluation_de') and par.get('output_solution_de'):
     print('>> solution (DE)', flush=True)
-    de = ad.read_h5ad(par['input_evaluation_de'])
+    de = read(par['input_evaluation_de'])
     de.uns['dataset_id'] = dataset_id
     de.uns.setdefault('normalization_id', 'lognorm')
-    de.write_h5ad(par['output_solution_de'], compression='gzip')
+    de.write_zarr(par['output_solution_de'])

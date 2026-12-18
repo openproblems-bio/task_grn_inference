@@ -35,9 +35,9 @@ def download_motifs(par):
         
 def preprocess(par):
     print('Reading input files', flush=True)
-    rna = ad.read_h5ad(par['input_train'])
+    rna = ad.read_zarr(par['input_train'])
     if rna.X is None: rna.X = rna.layers['counts']
-    atac = ad.read_h5ad(par['input_train_atac'])
+    atac = ad.read_zarr(par['input_train_atac'])
     if atac.X is None: atac.X = atac.layers['counts']
     
     rna.layers["counts"] = rna.X.copy()

@@ -10,7 +10,7 @@ import scanpy as sc
 
 def base_grn(par) -> None:
     print("Reading atac data")
-    atac = ad.read_h5ad(par["input_train_atac"])
+    atac = ad.read_zarr(par["input_train_atac"])
     if atac.X is None: atac.X = atac.layers['counts']
     print("Format peak data")
     peaks = atac.var_names.to_numpy()
@@ -52,7 +52,7 @@ def base_grn(par) -> None:
 
 def preprocess_rna(par) -> None:
     print("Processing rna data")
-    adata = ad.read_h5ad(par['input_train'])
+    adata = ad.read_zarr(par['input_train'])
     if adata.X is None: adata.X = adata.layers['counts']
     # adata.obs['cell_type'] = 'one_cell_type' # all cells are of one type (no cell type specific)
     adata.layers["counts"] = adata.X.copy()

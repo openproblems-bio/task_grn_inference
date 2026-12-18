@@ -1,10 +1,10 @@
 type: file
-example: resources_test/task_grn_inference/op/train.h5ad
+example: resources_test/task_grn_inference/op/train.anndata.zarr
 label: Training data (RNA)
 summary: RNA expression data for GRN inference.
 info:
   format:
-    type: h5ad
+    type: anndata_zarr
     layers:
       - {type: integer, name: counts, description: "Raw counts. Absent in datasets that only provide normalized values", required: false}
       - {type: double, name: normalized, description: "Normalized expression", required: true}

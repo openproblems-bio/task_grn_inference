@@ -11,7 +11,7 @@ import anndata as ad
 
 def format_data(par):
   print('Read data')
-  adata_rna = anndata.read_h5ad(par['input_train'])
+  adata_rna = anndata.read_zarr(par['input_train'])
   gene_names = adata_rna.var_names
 
   # Subsample cells if too many — pyscenic grn scales poorly beyond 25k cells

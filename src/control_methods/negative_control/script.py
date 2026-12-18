@@ -5,10 +5,10 @@ import sys
 
 ## VIASH START
 par = {
-    'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
-    'input_solution': 'resources_test/task_grn_inference/op/solution.h5ad',
+    'input_train': 'resources_test/task_grn_inference/op/train.anndata.zarr',
+    'input_solution': 'resources_test/task_grn_inference/op/solution.anndata.zarr',
     'input_tf_all': 'resources_test/task_grn_inference/prior/tf_all.csv',
-    'output': 'output/negative_control.h5ad',
+    'output': 'output/negative_control.anndata.zarr',
     'max_n_links': 50000,
     'seed': 32,
 }
@@ -25,7 +25,7 @@ par = parse_args(par)
 
 
 print('Reading input data')
-rna = ad.read_h5ad(par["input_train"])
+rna = ad.read_zarr(par["input_train"])
 gene_names = rna.var_names.to_numpy()
 tf_all = np.loadtxt(par['input_tf_all'], dtype=str)
 
@@ -57,5 +57,5 @@ output = ad.AnnData(
         "prediction": pivoted_net[["source", "target", "weight"]]
     }
 )
-output.write_h5ad(par['output'])
+output.write_zarr(par['output'])
 

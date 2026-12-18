@@ -38,7 +38,7 @@ def manage_layer(adata, par):
             raise ValueError(f'Layer {par["layer"]} not found in the data. Available layers: {list(adata.layers.keys())}')
     return layer
 def read_prediction(par):
-    adata = ad.read_h5ad(par['prediction'])
+    adata = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction'])
     net = adata.uns['prediction']
     processed_net = process_links(net, par)
     return processed_net

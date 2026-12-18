@@ -7,9 +7,9 @@ import scanpy as sc
 
 ## VIASH START
 par = {
-    "input_train": "resources_test/task_grn_inference/op/train.h5ad",
+    "input_train": "resources_test/task_grn_inference/op/train.anndata.zarr",
     "input_tf_all": "resources_test/task_grn_inference/prior/tf_all.csv",
-    "output": "output/geneformer/prediction.h5ad",
+    "output": "output/geneformer/prediction.anndata.zarr",
     "model": "Geneformer-V2-104M",
     
     "max_n_links": 50000,
@@ -30,7 +30,7 @@ from helper import main
 par = parse_args(par)
 
 if __name__ == "__main__":
-    dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
+    dataset_id = ad.read_zarr(par['input_train']).uns['dataset_id']
     net = main(par)
     output = ad.AnnData(
         X=None,
@@ -40,4 +40,4 @@ if __name__ == "__main__":
             "prediction": net[["source", "target", "weight", "cell_type"]],
         },
     )
-    output.write(par["output"])
+    output.write_zarr(par["output"])

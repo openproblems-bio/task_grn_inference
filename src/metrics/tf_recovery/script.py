@@ -36,7 +36,7 @@ if __name__ == "__main__":
     print(par)
 
     output = main(par)
-    method_id = ad.read_h5ad(par['prediction'], backed='r').uns['method_id']
+    method_id = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction']).uns['method_id']
     dataset_id = ad.read_h5ad(par['evaluation_data_de'], backed='r').uns['dataset_id']
 
         
