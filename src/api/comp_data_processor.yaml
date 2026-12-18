@@ -18,43 +18,43 @@ arguments:
     type: file
     required: true
     direction: input
-    example: resources_test/grn_benchmark/inference_data/op_rna.h5ad
+    example: resources_test/task_grn_inference/inputs/op/rna.h5ad
   - name: --input_atac
     type: file
     required: false
     direction: input
-    example: resources_test/grn_benchmark/inference_data/op_atac.h5ad
+    example: resources_test/task_grn_inference/inputs/op/atac.h5ad
   - name: --input_evaluation
     type: file
     required: true
     direction: input
-    example: resources_test/grn_benchmark/evaluation_data/op_bulk.h5ad
+    example: resources_test/task_grn_inference/inputs/op/evaluation.h5ad
     description: Evaluation matrix, bulk or single-cell depending on the dataset.
   - name: --input_evaluation_de
     type: file
     required: false
     direction: input
-    example: resources_test/grn_benchmark/evaluation_data/replogle_de.h5ad
+    example: resources_test/task_grn_inference/inputs/norman/evaluation_de.h5ad
   - name: --input_evaluation_sc
     type: file
     required: false
     direction: input
-    example: resources_test/grn_benchmark/evaluation_data/adamson_sc.h5ad
+    example: resources_test/task_grn_inference/inputs/norman/evaluation_sc.h5ad
   - name: --input_rna_all
     type: file
     required: false
     direction: input
-    example: resources_test/grn_benchmark/evaluation_data/op_bulk.h5ad
+    example: resources_test/task_grn_inference/inputs/op/evaluation.h5ad
   - name: --input_train_sc
     type: file
     required: false
     direction: input
-    example: resources_test/grn_benchmark/inference_data/op_rna.h5ad
+    example: resources_test/task_grn_inference/inputs/op/rna.h5ad
   - name: --input_tf_all
     type: file
     required: false
     direction: input
-    example: resources_test/grn_benchmark/prior/tf_all.csv
+    example: resources_test/task_grn_inference/prior/tf_all.csv
     description: TF list, needed to compute the WS background.
   - name: --output_train
     __merge__: file_train.yaml
@@ -91,5 +91,5 @@ arguments:
 test_resources:
   - type: python_script
     path: /common/component_tests/run_and_check_output.py
-  - path: /resources_test/grn_benchmark
-    dest: resources_test/grn_benchmark
+  - path: /resources_test/task_grn_inference
+    dest: resources_test/task_grn_inference

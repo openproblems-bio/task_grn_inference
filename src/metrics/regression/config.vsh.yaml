@@ -42,7 +42,7 @@ arguments:
     direction: input
     must_exist: false
     required: false
-    example: resources_test/grn_benchmark/prior/regulators_consensus_op.csv
+    example: resources_test/task_grn_inference/op/regulators_consensus.csv
   - name: --reg_type
     type: string
     direction: input

@@ -39,14 +39,14 @@ arguments:
     direction: input
     must_exist: false
     required: false
-    example: resources_test/grn_benchmark/prior/ws_consensus_norman.csv 
+    example: resources_test/task_grn_inference/norman/ws_consensus.csv 
   
   - name: --ws_distance_background
     type: file
     direction: input
     must_exist: false
     required: false
-    example: resources_test/grn_benchmark/prior/ws_distance_background_norman.csv
+    example: resources_test/task_grn_inference/norman/ws_background.csv
     
   
 resources:

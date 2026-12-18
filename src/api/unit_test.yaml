@@ -1,5 +1,5 @@
 test_resources:
   - type: python_script
     path: /common/component_tests/run_and_check_output.py
-  - path: /resources_test/
-    dest: resources_test/
+  - path: /resources_test/task_grn_inference
+    dest: resources_test/task_grn_inference

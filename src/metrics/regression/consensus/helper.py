@@ -15,7 +15,7 @@ def main(par):
     gene_dict = {gene_name: i for i, gene_name in enumerate(gene_names)}
     grns = []
     for filepath in par['predictions']:
-        net = ad.read_h5ad(filepath)
+        net = (ad.read_zarr if filepath.endswith('.zarr') else ad.read_h5ad)(filepath)
         net = net.uns['prediction']
 
         A = np.zeros((len(gene_names), len(gene_names)), dtype=float)

@@ -1,5 +1,5 @@
 type: file
-example: resources_test/grn_benchmark/evaluation_data/replogle_de.h5ad
+example: resources_test/task_grn_inference/inputs/norman/evaluation_de.h5ad
 label: perturbation data differential expression
 summary: "Perturbation dataset for benchmarking (differential expression)"
 
