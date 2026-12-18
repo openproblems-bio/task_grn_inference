@@ -67,7 +67,7 @@ engines:
           - pybiomart
       - type: docker
         run:
-          - GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://huggingface.co/ctheodoris/Geneformer.git /tmp/geneformer && pip install --no-cache-dir /tmp/geneformer && rm -rf /tmp/geneformer
+          - GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://huggingface.co/ctheodoris/Geneformer.git /tmp/geneformer && pip install --no-cache-dir /tmp/geneformer "transformers<5" && rm -rf /tmp/geneformer
 
 runners:
   - type: executable
