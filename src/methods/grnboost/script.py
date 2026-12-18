@@ -13,9 +13,9 @@ import anndata as ad
 
 ## VIASH START
 par = {
-  'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
+  'input_train': 'resources_test/task_grn_inference/op/train.anndata.zarr',
   "input_tf_all": 'resources_test/task_grn_inference/prior/tf_all.csv',
-  'output': 'output/grnboost.h5ad',
+  'output': 'output/grnboost.anndata.zarr',
   'temp_dir': 'output/grnboost2',
   'num_workers': 20,
   'seed': "32",
@@ -46,12 +46,12 @@ def main(par):
   return network
   
 if __name__=='__main__':
-  dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
+  dataset_id = ad.read_zarr(par['input_train']).uns['dataset_id']
   net = main(par)
   
   net['weight'] = net['weight'].astype(str)
   output = ad.AnnData(X=None, uns={"method_id": "grnboost", "dataset_id": dataset_id, "prediction": net[["source", "target", "weight"]]})
-  output.write(par['output'])
+  output.write_zarr(par['output'])
 
 
 

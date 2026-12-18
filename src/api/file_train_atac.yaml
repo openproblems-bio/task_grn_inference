@@ -1,10 +1,10 @@
 type: file
-example: resources_test/task_grn_inference/op/train_atac.h5ad
+example: resources_test/task_grn_inference/op/train_atac.anndata.zarr
 label: Training data (ATAC)
 summary: Optional chromatin accessibility data (multiomics datasets only).
 info:
   format:
-    type: h5ad
+    type: anndata_zarr
     layers:
       - {type: integer, name: counts, description: "Raw counts. Absent in datasets that only provide normalized values", required: false}
     obs:

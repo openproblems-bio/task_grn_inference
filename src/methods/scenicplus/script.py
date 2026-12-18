@@ -6,10 +6,10 @@ import pandas as pd
 import requests
 ## VIASH START
 par = {
-  'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
-  'input_train_atac': 'resources_test/task_grn_inference/op/train_atac.h5ad',
+  'input_train': 'resources_test/task_grn_inference/op/train.anndata.zarr',
+  'input_train_atac': 'resources_test/task_grn_inference/op/train_atac.anndata.zarr',
   'input_tf_all': 'resources_test/task_grn_inference/prior/tf_all.csv',
-  'output': 'output/scenicplus.h5ad',
+  'output': 'output/scenicplus.anndata.zarr',
   'temp_dir': 'output/tempdir',
   'max_n_links': 50000,
   'seed': 32,
@@ -82,6 +82,6 @@ if __name__ == '__main__':
         par['grn_extended'] = os.path.join(par['temp_dir'], 'grn_extended.csv')
 
     net = main(par)
-    dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
+    dataset_id = ad.read_zarr(par['input_train']).uns['dataset_id']
     output = ad.AnnData(X=None, uns={"method_id": meta['name'], "dataset_id": dataset_id, "prediction": net[["source", "target", "weight"]]})
-    output.write(par['output'])
+    output.write_zarr(par['output'])

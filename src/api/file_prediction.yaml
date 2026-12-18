@@ -1,11 +1,11 @@
 
 type: file
-example: 'resources_test/task_grn_inference/op/prediction.h5ad'
+example: 'resources_test/task_grn_inference/op/prediction.anndata.zarr'
 label: GRN prediction
 summary: "File indicating the inferred GRN."
 info:
   format:
-    type: h5ad
+    type: anndata_zarr
     uns:
       - type: string
         name: dataset_id

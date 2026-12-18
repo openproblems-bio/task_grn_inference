@@ -5,14 +5,14 @@ import os
 
 ## VIASH START
 par = {
-  "input_train": "resources_test/task_grn_inference/op/train.h5ad",
-  "input_train_atac": "resources_test/task_grn_inference/op/train_atac.h5ad",
+  "input_train": "resources_test/task_grn_inference/op/train.anndata.zarr",
+  "input_train_atac": "resources_test/task_grn_inference/op/train_atac.anndata.zarr",
   "base_grn": 'output/celloracle/base_grn.csv',
   "annotated_peaks": 'output/celloracle/annotated_peaks.csv',
   "temp_dir": 'output/celloracle/',
   "num_workers": 10,
   "max_n_links": 50000,
-  "output": "output/celloracle.h5ad"}
+  "output": "output/celloracle.anndata.zarr"}
 meta = {'resources_dir': 'src/methods/celloracle', 'name': 'celloracle'}
 ## VIASH END
 import argparse
@@ -43,13 +43,13 @@ if 'links' not in par:
     par['links'] = f"{par['temp_dir']}/links.celloracle.links"
 
 if __name__ == '__main__':
-    dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
+    dataset_id = ad.read_zarr(par['input_train']).uns['dataset_id']
     net = main(par)
 
     print('Write output to file', flush=True)
     net['weight'] = net['weight'].astype(str)
     output = ad.AnnData(X=None, uns={"method_id": 'celloracle', "dataset_id": dataset_id, "prediction": net})
-    output.write(par['output'])
+    output.write_zarr(par['output'])
 
 
 

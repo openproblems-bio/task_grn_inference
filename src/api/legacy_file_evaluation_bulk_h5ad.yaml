@@ -1,5 +1,5 @@
 type: file
-example: resources_test/grn_benchmark/evaluation_data/op_bulk.h5ad
+example: resources_test/task_grn_inference/inputs/op/evaluation.h5ad
 label: perturbation data (pseudo)bulk
 summary: "Perturbation dataset for benchmarking"
 

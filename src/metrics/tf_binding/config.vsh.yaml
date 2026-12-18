@@ -14,19 +14,19 @@ arguments:
     direction: input
     must_exist: false
     required: false
-    example: resources_test/grn_benchmark/ground_truth/PBMC.csv 
+    example: resources_test/task_grn_inference/ground_truth/PBMC_unibind.csv 
   - name: --ground_truth_chipatlas
     type: file
     direction: input
     must_exist: false
     required: false
-    example: resources_test/grn_benchmark/ground_truth/PBMC.csv 
+    example: resources_test/task_grn_inference/ground_truth/PBMC_unibind.csv 
   - name: --ground_truth_remap
     type: file
     direction: input
     must_exist: false
     required: false
-    example: resources_test/grn_benchmark/ground_truth/PBMC.csv 
+    example: resources_test/task_grn_inference/ground_truth/PBMC_unibind.csv 
   - name: --output_detailed_metrics
     type: boolean
     required: false

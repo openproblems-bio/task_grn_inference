@@ -1,10 +1,10 @@
 type: file
-example: resources_test/task_grn_inference/op/train_sc.h5ad
+example: resources_test/task_grn_inference/op/train_sc.anndata.zarr
 label: Training data (single-cell RNA)
 summary: Full single-cell RNA data of the inference samples. Optional, for single-cell methods.
 info:
   format:
-    type: h5ad
+    type: anndata_zarr
     layers:
       - {type: integer, name: counts, description: "Raw counts. Absent in datasets that only provide normalized values", required: false}
       - {type: double, name: normalized, description: "Normalized expression", required: true}

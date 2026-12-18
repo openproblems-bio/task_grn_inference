@@ -15,9 +15,9 @@ torch.set_float32_matmul_precision("medium")
 
 ## VIASH START
 par = {
-    "input_train": "resources_test/task_grn_inference/op/train.h5ad",
+    "input_train": "resources_test/task_grn_inference/op/train.anndata.zarr",
     "input_tf_all": "resources_test/task_grn_inference/prior/tf_all.csv",
-    "output": "output/grn.h5ad",
+    "output": "output/grn.anndata.zarr",
     "filtration": "none",  #'top-k',
     "max_n_links": 50_000,
     "num_genes": 5000,
@@ -36,7 +36,7 @@ from util import efficient_melting, parse_args
 
 par = parse_args(par)
 
-adata = ad.read_h5ad(par["input_train"], backed="r")
+adata = ad.read_zarr(par["input_train"])
 
 if adata.uns["dataset_id"] in ["replogle", "xaira_HCT116", "xaira_HEK293T"]:
     train_perturbs = adata.obs["perturbation"].unique()
@@ -221,4 +221,4 @@ output = ad.AnnData(
         "prediction": net_all[["source", "target", "weight", "cell_type"]],
     },
 )
-output.write(par["output"])
+output.write_zarr(par["output"])

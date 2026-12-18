@@ -1,5 +1,20 @@
 set.seed(42)
 options(future.globals.maxSize = 8 * 1024^3)  # 8 GiB — needed for large datasets (e.g. DOGMA 79k cells)
+# anndata.zarr -> temporary h5ad, read with the usual anndata::read_h5ad
+read_zarr <- function(path) {
+  tmp <- tempfile(fileext = ".h5ad")
+  # string columns -> object: anndata 0.10 cannot write pandas string arrays to h5ad
+  reticulate::py_run_string(sprintf("import anndata as ad
+a = ad.read_zarr('%s')
+for d in (a.obs, a.var):
+    d.index = d.index.astype(object)
+    for c in d.columns:
+        s = d[c]
+        if s.dtype == 'category': d[c] = s.cat.set_categories(s.cat.categories.astype(object))
+        elif s.dtype == 'string': d[c] = s.astype(object)
+a.write_h5ad('%s')", path, tmp))
+  anndata::read_h5ad(tmp)
+}
 suppressPackageStartupMessages(library(Seurat))
 suppressPackageStartupMessages(library(Signac))
 suppressPackageStartupMessages(library(Matrix))
@@ -23,8 +38,8 @@ suppressPackageStartupMessages(library(anndata))
 
 ## VIASH START
 par <- list(
-  input_train = "resources_test/task_grn_inference/op/train.h5ad",
-  input_train_atac = "resources_test/task_grn_inference/op/train_atac.h5ad",
+  input_train = "resources_test/task_grn_inference/op/train.anndata.zarr",
+  input_train_atac = "resources_test/task_grn_inference/op/train_atac.anndata.zarr",
   preprocessing_clusteringMethod = 1, # Seurat::FindClusters: (1 = original Louvain algorithm, 2 = Louvain algorithm with multilevel refinement, 3 = SLM algorithm, 4 = Leiden algorithm)
   preprocessing_clusterResolution = 14, # Typically between 5 and 20
   preprocessing_RNA_nDimensions = 50, # Default 50
@@ -106,7 +121,7 @@ print('Donwnloading resources finished')
 
 if (par$forceRerun | !file.exists(file_seurat)) {
  # read rna 
-  adata <- anndata::read_h5ad(par$input_train)
+  adata <- read_zarr(par$input_train)
   if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
   dataset_id <- adata$uns$dataset_id
 
@@ -119,7 +134,7 @@ if (par$forceRerun | !file.exists(file_seurat)) {
  
  print('Seurat object created for rna')
  # RangedSummarizedExperiment for atac
-  adata <- anndata::read_h5ad(par$input_train_atac)
+  adata <- read_zarr(par$input_train_atac)
   if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
   counts <- t(adata$X)  # Transpose to match R's column-major order
   rownames(counts) <- rownames(adata$var)
@@ -187,7 +202,7 @@ print('Seurat object created for atac')
     dataset_id <- seurat_object@misc$dataset_id
   } else {
     # If not found in Seurat object, read from original RNA file
-    adata <- anndata::read_h5ad(par$input_train)
+    adata <- read_zarr(par$input_train)
     if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
     dataset_id <- adata$uns$dataset_id
   }
@@ -315,5 +330,5 @@ output <- AnnData(
 
 print(output)
 cat("Checking output$uns$dataset_id:", output$uns$dataset_id, "\n")
-output$write_h5ad(par$output, compression = "gzip")
+reticulate::r_to_py(output)$write_zarr(par$output)
 quit(status = 0)  # force clean exit before R/reticulate cleanup triggers harmless parse errors

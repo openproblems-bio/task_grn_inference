@@ -54,7 +54,7 @@ workflow run_wf {
           tf_all: state.tf_all,
           apply_tf_methods: state.apply_tf_methods,
           num_workers: state.num_workers,
-          output: 'predictions/$id.$key.output.h5ad',
+          output: 'predictions/$id.$key.output.anndata.zarr',
           output_model: null
         ]
         new_args

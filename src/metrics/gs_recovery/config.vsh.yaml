@@ -12,37 +12,37 @@ arguments:
     type: file
     required: false
     description: Hallmark 2020 geneset GMT file
-    example: resources_test/grn_benchmark/prior/pathways/reactome_2022.gmt
+    example: resources_test/task_grn_inference/prior/pathways/reactome_2022.gmt
   
   - name: "--geneset_kegg_2021"
     type: file
     required: false
     description: KEGG 2021 geneset GMT file
-    example: resources_test/grn_benchmark/prior/pathways/reactome_2022.gmt
+    example: resources_test/task_grn_inference/prior/pathways/reactome_2022.gmt
   
   - name: "--geneset_reactome_2022"
     type: file
     required: false
     description: Reactome 2022 geneset GMT file
-    example: resources_test/grn_benchmark/prior/pathways/reactome_2022.gmt
+    example: resources_test/task_grn_inference/prior/pathways/reactome_2022.gmt
   
   - name: "--geneset_go_bp_2023"
     type: file
     required: false
     description: GO Biological Process 2023 geneset GMT file
-    example: resources_test/grn_benchmark/prior/pathways/reactome_2022.gmt
+    example: resources_test/task_grn_inference/prior/pathways/reactome_2022.gmt
   
   - name: "--geneset_bioplanet_2019"
     type: file
     required: false
     description: BioPlanet 2019 geneset GMT file
-    example: resources_test/grn_benchmark/prior/pathways/reactome_2022.gmt
+    example: resources_test/task_grn_inference/prior/pathways/reactome_2022.gmt
   
   - name: "--geneset_wikipathways_2019"
     type: file
     required: false
     description: WikiPathways 2019 geneset GMT file
-    example: resources_test/grn_benchmark/prior/pathways/reactome_2022.gmt
+    example: resources_test/task_grn_inference/prior/pathways/reactome_2022.gmt
   
   - name: "--fdr_threshold"
     type: double

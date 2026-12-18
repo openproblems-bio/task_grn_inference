@@ -50,6 +50,7 @@ engines:
     setup:
       - type: python
         packages: [ awscli ]
+        github: [openproblems-bio/core#subdirectory=packages/python/openproblems]  # image has an old version
     #     github:
     #       - openproblems-bio/core#subdirectory=packages/python/openproblems
     #   - type: apt

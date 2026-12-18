@@ -11,10 +11,10 @@ import sys
 
 ## VIASH START
 par = {
-    'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
-    'input_rna_all': 'resources_test/task_grn_inference/op/rna_all.h5ad',
+    'input_train': 'resources_test/task_grn_inference/op/train.anndata.zarr',
+    'input_rna_all': 'resources_test/task_grn_inference/op/rna_all.anndata.zarr',
     'input_tf_all': 'resources_test/task_grn_inference/prior/tf_all.csv',
-    'output': 'output/positive_control.h5ad',
+    'output': 'output/positive_control.anndata.zarr',
     'max_n_links': 50000,
     'seed': 32,
 }
@@ -28,7 +28,7 @@ from util import parse_args, corr_net, manage_layer
 par = parse_args(par)
 
 if __name__ == '__main__':
-    adata = ad.read_h5ad(par["input_rna_all"])
+    adata = ad.read_zarr(par["input_rna_all"])
     par['layer'] = manage_layer(adata, par)
     tf_all = np.loadtxt(par["input_tf_all"], dtype=str)
     dataset_id = adata.uns['dataset_id']
@@ -46,4 +46,4 @@ if __name__ == '__main__':
             "prediction": net[["source", "target", "weight"]]
         }
     )
-    output.write_h5ad(par['output'])
+    output.write_zarr(par['output'])

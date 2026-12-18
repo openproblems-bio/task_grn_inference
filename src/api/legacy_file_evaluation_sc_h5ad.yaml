@@ -1,5 +1,5 @@
 type: file
-example: resources_test/grn_benchmark/evaluation_data/norman_sc.h5ad
+example: resources_test/task_grn_inference/inputs/norman/evaluation_sc.h5ad
 label: perturbation data (sc)
 summary: "Perturbation dataset for benchmarking (sinlge cell)."
 

@@ -1,4 +1,19 @@
 library(dplyr)
+# anndata.zarr -> temporary h5ad, read with the usual anndata::read_h5ad
+read_zarr <- function(path) {
+  tmp <- tempfile(fileext = ".h5ad")
+  # string columns -> object: anndata 0.10 cannot write pandas string arrays to h5ad
+  reticulate::py_run_string(sprintf("import anndata as ad
+a = ad.read_zarr('%s')
+for d in (a.obs, a.var):
+    d.index = d.index.astype(object)
+    for c in d.columns:
+        s = d[c]
+        if s.dtype == 'category': d[c] = s.cat.set_categories(s.cat.categories.astype(object))
+        elif s.dtype == 'string': d[c] = s.astype(object)
+a.write_h5ad('%s')", path, tmp))
+  anndata::read_h5ad(tmp)
+}
 library(FNN)
 library(chromVAR)
 library(doParallel)
@@ -16,8 +31,8 @@ Sys.setenv("AWS_ACCESS_KEY_ID" = "",
 
 ## VIASH START
 par <- list(
-  input_train = "resources_test/task_grn_inference/op/train.h5ad",
-  input_train_atac = "resources_test/task_grn_inference/op/train_atac.h5ad",
+  input_train = "resources_test/task_grn_inference/op/train.anndata.zarr",
+  input_train_atac = "resources_test/task_grn_inference/op/train_atac.anndata.zarr",
   temp_dir =  "output/figr/",
   cell_topic = "resources_test/grn_benchmark/prior/cell_topic_op.csv",
   num_workers = 5,
@@ -40,7 +55,7 @@ for (i in seq_along(args)) {
 
 dir.create(par$temp_dir, recursive = TRUE, showWarnings = TRUE)
 
-adata <- anndata::read_h5ad(par$input_train)
+adata <- read_zarr(par$input_train)
 if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
 dataset_id = adata$uns$dataset_id
 
@@ -99,7 +114,7 @@ colnames(rna) <- adata$obs_names
 
 
 # ---------------- create summary experiment for atac 
-adata <- anndata::read_h5ad(par$input_train_atac)
+adata <- read_zarr(par$input_train_atac)
 if (is.null(adata$X)) { py <- reticulate::r_to_py(adata); py$X <- py$layers$get('counts')$astype('float64') }  # int counts -> X
 counts <- t(adata$X)  # Transpose to match R's column-major order
 rownames(counts) <- rownames(adata$var)
@@ -298,8 +313,8 @@ filter_net <- function(par) {
   print(output)
   print(par$output)
   print(output$uns$dataset_id)
-  anndata::write_h5ad(output, par$output)
-  # output$write_h5ad(par$output, compression = "gzip")
+  reticulate::r_to_py(output)$write_zarr(par$output)
+  # reticulate::r_to_py(output)$write_zarr(par$output)
 }
 
 

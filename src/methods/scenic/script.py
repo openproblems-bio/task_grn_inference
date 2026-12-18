@@ -18,9 +18,9 @@ import argparse
 
 ## VIASH START
 par = {
-  'input_train': 'resources_test/task_grn_inference/op/train.h5ad',
+  'input_train': 'resources_test/task_grn_inference/op/train.anndata.zarr',
   "input_tf_all": 'resources_test/task_grn_inference/prior/tf_all.csv',
-  'output': 'output/scenic.h5ad',
+  'output': 'output/scenic.anndata.zarr',
   'temp_dir': 'output/scenic',
   'num_workers': 20,
   'max_n_links': 50000,
@@ -114,13 +114,13 @@ def main(par):
   return network
   
 if __name__=='__main__':
-  dataset_id = ad.read_h5ad(par['input_train'], backed='r').uns['dataset_id']
+  dataset_id = ad.read_zarr(par['input_train']).uns['dataset_id']
   net = main(par)
   os.makedirs(par['temp_dir'], exist_ok=True)
 
   net['weight'] = net['weight'].astype(str)
   output = ad.AnnData(X=None, uns={"method_id": "scenic", "dataset_id": dataset_id, "prediction": net[["source", "target", "weight"]]})
-  output.write(par['output'])
+  output.write_zarr(par['output'])
 
 
 

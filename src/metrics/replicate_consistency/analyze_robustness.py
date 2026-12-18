@@ -129,7 +129,7 @@ def evaluate_permuted_grn(par, degree, noise_type, seed=42):
     np.random.seed(seed)
     
     # Load original prediction
-    net = ad.read_h5ad(par['prediction'])
+    net = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction'])
     prediction = pd.DataFrame(net.uns['prediction'])
     prediction = process_links(prediction, par={'max_n_links': 50_000})
     

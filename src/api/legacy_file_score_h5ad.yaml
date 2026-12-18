@@ -1,5 +1,5 @@
 type: file
-example: resources_test/scores/score.h5ad
+example: resources_test/task_grn_inference/op/score.h5ad
 label: score
 summary: "File indicating the score of a metric."
 info:

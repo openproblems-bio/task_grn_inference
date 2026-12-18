@@ -1,10 +1,10 @@
 type: file
-example: resources_test/task_grn_inference/norman/solution_sc.h5ad
+example: resources_test/task_grn_inference/norman/solution_sc.anndata.zarr
 label: Solution (single cell)
 summary: Single-cell evaluation data.
 info:
   format:
-    type: h5ad
+    type: anndata_zarr
     layers:
       - {type: double, name: normalized, description: "Normalized expression", required: true}
     obs:

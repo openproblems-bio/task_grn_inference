@@ -15,11 +15,13 @@ def main(par):
     grn_store = []
     for model in par['models']:
         prediction_file = f"{par['models_dir']}/{naming_convention(par['dataset'], model)}"
+        if os.path.exists(prediction_file.replace('.h5ad', '.anndata.zarr')):
+            prediction_file = prediction_file.replace('.h5ad', '.anndata.zarr')
         if not os.path.exists(prediction_file):
             print('Warnings: ', prediction_file, ' doesnt exists')
             continue
         else:
-            grn = ad.read_h5ad(prediction_file)
+            grn = (ad.read_zarr if prediction_file.endswith('.zarr') else ad.read_h5ad)(prediction_file)
             grn = grn.uns['prediction']
             grn = process_links(grn, par)
 

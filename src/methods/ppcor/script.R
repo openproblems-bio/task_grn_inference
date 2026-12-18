@@ -1,10 +1,27 @@
 library(ppcor)
+# anndata.zarr -> temporary h5ad, read with the usual anndata::read_h5ad
+read_zarr <- function(path) {
+  tmp <- tempfile(fileext = ".h5ad")
+  # string columns -> object: anndata 0.10 cannot write pandas string arrays to h5ad
+  reticulate::py_run_string(sprintf("import anndata as ad
+a = ad.read_zarr('%s')
+for d in (a.obs, a.var):
+    d.index = d.index.astype(object)
+    for c in d.columns:
+        s = d[c]
+        if s.dtype == 'category': d[c] = s.cat.set_categories(s.cat.categories.astype(object))
+        elif s.dtype == 'string': d[c] = s.astype(object)
+for k in a.layers:  # dense: R anndata fails on sparse dimnames; script densifies anyway
+    if hasattr(a.layers[k], 'toarray'): a.layers[k] = a.layers[k].toarray()
+a.write_h5ad('%s')", path, tmp))
+  anndata::read_h5ad(tmp)
+}
 library(anndata)
 library(dplyr)
 
 ## VIASH START
 par <- list(
-  input_train = 'resources_test/task_grn_inference/op/train.h5ad',
+  input_train = 'resources_test/task_grn_inference/op/train.anndata.zarr',
   output = 'output/ppcor.h5ad',
   input_tf_all = 'resources_test/task_grn_inference/prior/tf_all.csv',
   max_n_links = 50000,
@@ -28,7 +45,7 @@ for (i in seq_along(args)) {
 # input expression data
 tf_names <- scan(par$input_tf_all, what = "", sep = "\n")
 
-ad <- anndata::read_h5ad(par$input_train)
+ad <- read_zarr(par$input_train)
 dataset_id = ad$uns$dataset_id
 
 # Determine which layer to use: prefer 'normalized', then 'lognorm', 'X_norm', else error
@@ -114,5 +131,5 @@ output <- AnnData(
 )
 
 print(output)
-output$write_h5ad(par$output, compression = "gzip")
+reticulate::r_to_py(output)$write_zarr(par$output)
 print("Finished.")
