@@ -52,8 +52,9 @@ def base_grn(par) -> None:
 
 def preprocess_rna(par) -> None:
     print("Processing rna data")
-    adata = ad.read_zarr(par['input_train'])
+    adata = ad.read_zarr(par['input_train'])
     if adata.X is None: adata.X = adata.layers['counts']
+    adata.X = adata.X.astype('float32')  # int counts break normalize_per_cell
     # adata.obs['cell_type'] = 'one_cell_type' # all cells are of one type (no cell type specific)
     adata.layers["counts"] = adata.X.copy()
     sc.pp.normalize_per_cell(adata, key_n_counts='n_counts_all')
