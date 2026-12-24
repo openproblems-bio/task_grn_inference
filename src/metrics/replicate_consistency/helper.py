@@ -10,7 +10,7 @@ from scipy.sparse import csr_matrix
 import warnings
 warnings.filterwarnings("ignore")
 
-from util import read_prediction, manage_layer, create_grn_baseline
+from util import read_prediction, manage_layer, create_grn_baseline, read_adata
 from config import DATASET_GROUPS
 
 # Set environment variables for deterministic NumPy operations
@@ -351,9 +351,9 @@ def evaluate_grn(
 
 def main(par):
     # Load data
-    adata = ad.read_h5ad(par['evaluation_data'])
+    adata = read_adata(par['evaluation_data'])
     dataset_id = adata.uns['dataset_id']
-    method_id = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction']).uns['method_id']
+    method_id = read_adata(par['prediction']).uns['method_id']
     
     # Manage layer
     layer = manage_layer(adata, par)

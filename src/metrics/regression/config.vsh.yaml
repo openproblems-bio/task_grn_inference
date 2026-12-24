@@ -1,55 +1,53 @@
-__merge__: ../../api/legacy_comp_metric.yaml
+__merge__: ../../api/comp_metric.yaml
 
 name: regression
-namespace: "metrics"
+label: Regression
+summary: Predicts gene expression from the activity of the putative regulators of each gene.
+description: |
+  Predicts gene expression from the activity of the putative regulators of each gene.
+references:
+  doi: 10.1101/2025.02.25.640181
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: regression
-  summary: Calculates regression scores 2
-  description: |
-    Calculates regression scores 2
+  preferred_normalization: log_cp10k
   metrics:
-    - name: r2-theta-0.1
-      label: R2 (precision)
-      summary: Captures the perfomance for the top regulatory links
+    - name: r2_raw
+      label: R2
+      summary: R2 with all putative regulators.
       description: |
-        Captures the perfomance for the top regulatory links
-      min: -Inf
+        R2 with all putative regulators.
+      references:
+        doi: 10.1101/2025.02.25.640181
+      min: 0
       max: 1
       maximize: true
-    - name: r2-theta-0.5
-      label: R2 (balanced)
-      summary: Balanced performance scores considering both prevision and recall 
+    - name: r_precision
+      label: Regression (precision)
+      summary: R2 with the number of regulators at the low consensus quantile.
       description: |
-        Balanced performance scores considering both prevision and recall
-      min: -Inf
+        R2 with the number of regulators at the low consensus quantile.
+      references:
+        doi: 10.1101/2025.02.25.640181
+      min: 0
       max: 1
       maximize: true
-    - name: r2-theta-1.0
-      label: R2 (recall)
-      summary: Captures the perfomance for the more broad regulatory links (recall)
+    - name: r_recall
+      label: Regression (recall)
+      summary: R2 with the number of regulators at the high consensus quantile.
       description: |
-        Captures the perfomance for the more broad regulatory links (recall)
-      min: -Inf
+        R2 with the number of regulators at the high consensus quantile.
+      references:
+        doi: 10.1101/2025.02.25.640181
+      min: 0
       max: 1
       maximize: true
 arguments:
-  - name: --apply_tf
-    type: boolean 
-    required: false
-    default: true
-  - name: --regulators_consensus
-    type: file
-    direction: input
-    must_exist: false
-    required: false
-    example: resources_test/task_grn_inference/op/regulators_consensus.csv
   - name: --reg_type
     type: string
-    direction: input
     default: ridge
-    description: name of regression to use
-
-  
+    description: Regression model
 resources:
   - type: python_script
     path: script.py

@@ -1,47 +1,30 @@
-import os
 import sys
-import anndata as ad
-import numpy as np
-import pandas as pd
-
 
 ## VIASH START
 par = {
-    'prediction': f'resources/results/op/op.pearson_corr.pearson_corr.prediction.h5ad',
-    'evaluation_data': f'resources/grn_benchmark/evaluation_data/op_bulk.h5ad',
-    'ground_truth': f'resources/grn_benchmark/ground_truth/pbmc.csv',
-    'layer': 'lognorm',
-    "max_n_links": 50000,
-    'num_workers': 20,
-    'tf_all': 'resources/grn_benchmark/prior/tf_all.csv',    
-    'score': 'output/score.h5ad',
-    'genes_n': 5000,
-    'output_detailed_metrics': False
+    'input_prediction': 'resources/results/op/op.pearson_corr.pearson_corr.prediction.h5ad',
+    'input_solution': 'resources/grn_benchmark/evaluation_data/op_bulk.h5ad',
+    'input_tf_all': 'resources/grn_benchmark/prior/tf_all.csv',
+    'input_ground_truth_unibind': 'resources/grn_benchmark/ground_truth/PBMC_unibind.csv',
+    'input_ground_truth_chipatlas': 'resources/grn_benchmark/ground_truth/PBMC_chipatlas.csv',
+    'input_ground_truth_remap': 'resources/grn_benchmark/ground_truth/PBMC_remap.csv',
+    'output_detailed_metrics': False,
+    'output': 'output/score.h5ad',
 }
+meta = {'resources_dir': 'src/utils'}
 ## VIASH END
-local_run = False
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    local_run=True
-    meta = {
-    "resources_dir":'src/metrics/experimental/tf_binding/',
-    "util_dir": 'src/utils',
-    }
-    sys.path.append(meta["resources_dir"])
-    sys.path.append(meta["util_dir"])
-from helper import main as main 
-from util import format_save_score, parse_args
 
-if local_run:
+sys.path.append(meta['resources_dir'])
+from helper import main
+from util import legacy_keys, parse_args, require, save_metric_score
+
+par = legacy_keys(par)
+if len(sys.argv) > 1:  # local run scripts
     par = parse_args(par)
 
-
-if __name__ == "__main__":
-    df = main(par)
-
-    dataset_id = ad.read_h5ad(par['evaluation_data'], backed='r').uns['dataset_id']
-    method_id = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction']).uns['method_id']
-    
-    format_save_score(df, method_id, dataset_id, par['score'])
-    print('Completed', flush=True)
+if __name__ == '__main__':
+    require(par, 'tf_all')
+    require(par, 'ground_truth_unibind', 'ground_truth_chipatlas', 'ground_truth_remap')
+    output = main(par)
+    print(output)
+    save_metric_score(output, par)

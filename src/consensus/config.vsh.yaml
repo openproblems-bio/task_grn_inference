@@ -1,0 +1,25 @@
+__merge__: ../api/comp_consensus.yaml
+
+name: consensus
+info:
+  test_setup:
+    run:  # norman also has a WS consensus
+      input_predictions: resources_test/task_grn_inference/norman/prediction.anndata.zarr
+      input_train: resources_test/task_grn_inference/norman/train.anndata.zarr
+      input_solution: resources_test/task_grn_inference/norman/solution.anndata.zarr
+
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/util.py
+    dest: util.py
+engines:
+  - type: docker
+    image: ghcr.io/openproblems-bio/base_python:1.0.4
+    __merge__: /src/api/base_requirements.yaml
+  - type: native
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, midcpu]

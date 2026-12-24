@@ -1,61 +1,48 @@
-__merge__: ../../api/legacy_comp_metric.yaml
-
+__merge__: ../../api/comp_metric.yaml
 
 name: ws_distance
-namespace: "metrics"
+label: Wasserstein distance
+summary: Checks that the targets of a perturbed TF shift in expression more than random genes.
+description: |
+  Checks that the targets of a perturbed TF shift in expression more than random genes.
+references:
+  doi: 10.1101/2025.02.25.640181
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: Wasserstein distance metrics 
-  summary: Calculates Wasserstein distance for a given GRN and dataset
-  description: |
-    Calculates Wasserstein distance for a given GRN and dataset
+  preferred_normalization: log_cp10k
+  test_setup:
+    run:
+      input_prediction: resources_test/task_grn_inference/norman/prediction.anndata.zarr
+      input_solution: resources_test/task_grn_inference/norman/solution.anndata.zarr
   metrics:
-    - name: ws-theta-0.0
-      label: WS (precision)
-      summary: Captures the perfomance for the top regulatory links
+    - name: ws_precision
+      label: WS distance (precision)
+      summary: WS distance percentile of the top targets of each TF.
       description: |
-        Captures the perfomance for the top regulatory links
+        WS distance percentile of the top targets of each TF.
+      references:
+        doi: 10.1101/2025.02.25.640181
       min: 0
       max: 1
       maximize: true
-    - name: ws-theta-0.5
-      label: WS (balanced)
-      summary: Balanced performance scores considering both prevision and recall 
+    - name: ws_recall
+      label: WS distance (recall)
+      summary: WS distance percentile of the broader target set of each TF.
       description: |
-        Balanced performance scores considering both prevision and recall
+        WS distance percentile of the broader target set of each TF.
+      references:
+        doi: 10.1101/2025.02.25.640181
       min: 0
       max: 1
       maximize: true
-    - name: ws-theta-1.0
-      label: WS (recall)
-      summary: Captures the perfomance for the more broad regulatory links (recall)
-      description: |
-        Captures the perfomance for the more broad regulatory links (recall)
-      min: 0
-      max: 1
-      maximize: true
-arguments:
-  - name: --ws_consensus
-    type: file
-    direction: input
-    must_exist: false
-    required: false
-    example: resources_test/task_grn_inference/norman/ws_consensus.csv 
-  
-  - name: --ws_distance_background
-    type: file
-    direction: input
-    must_exist: false
-    required: false
-    example: resources_test/task_grn_inference/norman/ws_background.csv
-    
-  
 resources:
   - type: python_script
     path: script.py
   - path: /src/utils/util.py
     dest: util.py
   - path: helper.py
-  
 engines:
   - type: docker
     image: ghcr.io/openproblems-bio/base_python:1.0.4

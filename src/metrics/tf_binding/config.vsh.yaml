@@ -1,47 +1,40 @@
-__merge__: ../../api/legacy_comp_metric.yaml
+__merge__: ../../api/comp_metric.yaml
 
 name: tf_binding
-namespace: "metrics"
+label: TF binding
+summary: Compares the GRN with TF binding ground truth.
+description: |
+  Compares the GRN with TF binding ground truth.
+references:
+  doi: 10.1101/2025.02.25.640181
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: TF binding
-  summary: Calculates TF binding scores for a given GRN and dataset
-  description: |
-    Calculates TF binding scores for a given GRN and dataset
-  
-arguments: 
-  - name: --ground_truth_unibind
-    type: file
-    direction: input
-    must_exist: false
-    required: false
-    example: resources_test/task_grn_inference/ground_truth/PBMC_unibind.csv 
-  - name: --ground_truth_chipatlas
-    type: file
-    direction: input
-    must_exist: false
-    required: false
-    example: resources_test/task_grn_inference/ground_truth/PBMC_unibind.csv 
-  - name: --ground_truth_remap
-    type: file
-    direction: input
-    must_exist: false
-    required: false
-    example: resources_test/task_grn_inference/ground_truth/PBMC_unibind.csv 
+  preferred_normalization: log_cp10k
+  metrics:
+    - name: tfb_f1
+      label: TF binding F1
+      summary: F1 of precision and recall against TF binding ground truth.
+      description: |
+        F1 of precision and recall against TF binding ground truth.
+      references:
+        doi: 10.1101/2025.02.25.640181
+      min: 0
+      max: 1
+      maximize: true
+arguments:
   - name: --output_detailed_metrics
     type: boolean
     required: false
     default: false
     description: Whether to output detailed per-geneset metrics or only summary metrics
-  
-
-  
 resources:
   - type: python_script
     path: script.py
   - path: /src/utils/util.py
     dest: util.py
   - path: helper.py
-  
 engines:
   - type: docker
     image: ghcr.io/openproblems-bio/base_python:1.0.4
@@ -49,6 +42,7 @@ engines:
     setup:
       - type: python
         packages: [numpy==1.26.4 ]
+  - type: native
 runners:
   - type: executable
   - type: nextflow

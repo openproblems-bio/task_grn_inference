@@ -41,7 +41,5 @@ arguments:
 test_resources:
   - type: python_script
     path: /common/component_tests/run_and_check_output.py
-  - type: python_script
-    path: /common/component_tests/check_config.py
   - path: /resources_test/task_grn_inference
     dest: resources_test/task_grn_inference

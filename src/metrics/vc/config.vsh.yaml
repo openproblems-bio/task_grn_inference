@@ -1,12 +1,35 @@
-__merge__: ../../api/legacy_comp_metric.yaml
+__merge__: ../../api/comp_metric.yaml
 
 name: vc
-namespace: "metrics"
+label: Virtual cell
+summary: Predicts expression under unseen conditions with a neural network masked by the GRN.
+description: |
+  Predicts expression under unseen conditions with a neural network masked by the GRN.
+references:
+  doi: 10.1101/2025.02.25.640181
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: Virtual Cell
-  summary: Predicts gene expression for OOD conditions using encoded perturbation and control expression
-
-
+  preferred_normalization: log_cp10k
+  metrics:
+    - name: vc
+      label: Virtual cell
+      summary: R2 of predictions on unseen conditions.
+      description: |
+        R2 of predictions on unseen conditions.
+      references:
+        doi: 10.1101/2025.02.25.640181
+      min: 0
+      max: 1
+      maximize: true
+arguments:
+  - name: --n_top_genes
+    type: integer
+    default: 3000
+    description: Number of highly variable genes
+    info:
+      test_default: 1000
 resources:
   - type: python_script
     path: script.py
@@ -23,6 +46,7 @@ engines:
     setup:
       - type: python
         packages: [ torch==2.4.1]
+  - type: native
 runners:
   - type: executable
   - type: nextflow

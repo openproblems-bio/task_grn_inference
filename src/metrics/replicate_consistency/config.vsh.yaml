@@ -1,11 +1,28 @@
-__merge__: ../../api/legacy_comp_metric.yaml
+__merge__: ../../api/comp_metric.yaml
 
 name: replicate_consistency
-namespace: "metrics"
+label: Replicate consistency
+summary: Consistency of TF activities across replicates.
+description: |
+  Consistency of TF activities across replicates.
+references:
+  doi: 10.1101/2025.02.25.640181
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: Replica Consistency TF Activity
-  summary: Replicate consistency of TF activity scores
-
+  preferred_normalization: log_cp10k
+  metrics:
+    - name: replicate_consistency
+      label: Replicate consistency
+      summary: Consistency of TF activities across replicates.
+      description: |
+        Consistency of TF activities across replicates.
+      references:
+        doi: 10.1101/2025.02.25.640181
+      min: 0
+      max: 1
+      maximize: true
 resources:
   - type: python_script
     path: script.py
@@ -22,7 +39,7 @@ engines:
     setup:
       - type: python
         packages: [ decoupler==2.1.1]
-        
+  - type: native
 runners:
   - type: executable
   - type: nextflow
