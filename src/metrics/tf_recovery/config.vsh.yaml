@@ -1,12 +1,43 @@
-__merge__: ../../api/legacy_comp_metric.yaml
+__merge__: ../../api/comp_metric.yaml
 
 name: tf_recovery
-namespace: "metrics"
+label: TF recovery
+summary: Recovers the perturbed TF from the TF activity estimated on perturbation effects.
+description: |
+  Recovers the perturbed TF from the TF activity estimated on perturbation effects.
+references:
+  doi: 10.1101/2025.02.25.640181
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: TF recovery
-  summary: Calculates TF activity for perturbations and determines recovery performance
-
-
+  preferred_normalization: log_cp10k
+  test_setup:
+    run:
+      input_prediction: resources_test/task_grn_inference/norman/prediction.anndata.zarr
+      input_solution: resources_test/task_grn_inference/norman/solution.anndata.zarr
+      input_solution_de: resources_test/task_grn_inference/norman/solution_de.anndata.zarr
+  metrics:
+    - name: t_rec_precision
+      label: TF recovery (precision)
+      summary: t-statistic of TF activity against random targets, TFs in the GRN.
+      description: |
+        t-statistic of TF activity against random targets, TFs in the GRN.
+      references:
+        doi: 10.1101/2025.02.25.640181
+      min: -.inf
+      max: .inf
+      maximize: true
+    - name: t_rec_recall
+      label: TF recovery (recall)
+      summary: t-statistic of TF activity against random targets, all perturbed TFs.
+      description: |
+        t-statistic of TF activity against random targets, all perturbed TFs.
+      references:
+        doi: 10.1101/2025.02.25.640181
+      min: -.inf
+      max: .inf
+      maximize: true
 resources:
   - type: python_script
     path: script.py
@@ -21,6 +52,7 @@ engines:
     setup:
       - type: python
         packages: [ decoupler==2.1.1]
+  - type: native
 runners:
   - type: executable
   - type: nextflow

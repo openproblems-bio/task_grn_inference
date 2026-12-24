@@ -37,13 +37,41 @@ def manage_layer(adata, par):
         else:
             raise ValueError(f'Layer {par["layer"]} not found in the data. Available layers: {list(adata.layers.keys())}')
     return layer
+def read_adata(path, backed=None):
+    return ad.read_zarr(path) if str(path).endswith('.zarr') else ad.read_h5ad(path, backed=backed)
+
+def legacy_keys(par):
+    """Maps the metric argument names to the keys used by the metric helpers and local run scripts."""
+    names = dict(input_prediction='prediction', input_solution='evaluation_data',
+                 input_solution_de='evaluation_data_de', input_solution_sc='evaluation_data_sc',
+                 input_tf_all='tf_all', input_regulators_consensus='regulators_consensus',
+                 input_ws_consensus='ws_consensus', input_ws_background='ws_distance_background',
+                 input_ground_truth_unibind='ground_truth_unibind',
+                 input_ground_truth_chipatlas='ground_truth_chipatlas',
+                 input_ground_truth_remap='ground_truth_remap', output='score')
+    for new, old in names.items():
+        if new in par:
+            par[old] = par[new]
+    return par
+
+def require(par, *keys):
+    """Exits with code 99 if none of the given inputs is provided."""
+    if not any(par.get(key) for key in keys):
+        print(f'Missing input: {" or ".join(keys)}', flush=True)
+        raise SystemExit(99)
+
+def save_metric_score(output, par):
+    solution = read_adata(par['evaluation_data'], backed='r')
+    format_save_score(output, read_adata(par['prediction']).uns['method_id'], solution.uns['dataset_id'],
+                      par['score'], solution.uns.get('normalization_id'))
+
 def read_prediction(par):
-    adata = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction'])
+    adata = read_adata(par['prediction'])
     net = adata.uns['prediction']
     processed_net = process_links(net, par)
     return processed_net
 
-def format_save_score(output, method_id, dataset_id, score_file):
+def format_save_score(output, method_id, dataset_id, score_file, normalization_id=None):
     pd.set_option('display.max_columns', None)
     print('Write output to file', flush=True)
 
@@ -51,7 +79,7 @@ def format_save_score(output, method_id, dataset_id, score_file):
         raise ValueError("Expected 'output' to be a pandas DataFrame.")
 
     metric_ids = output.columns.tolist()
-    metric_values = output.to_numpy().astype(str)[0]  # assuming single row of metrics
+    metric_values = output.to_numpy().astype(float)[0]  # assuming single row of metrics
 
     
 
@@ -64,6 +92,9 @@ def format_save_score(output, method_id, dataset_id, score_file):
             "metric_values": metric_values  # store as numpy array directly
         }
     )
+
+    if normalization_id is not None:
+        adata.uns['normalization_id'] = normalization_id
 
     adata.write_h5ad(score_file, compression='gzip')
     print('Completed', flush=True)
@@ -105,11 +136,12 @@ def parse_args(par):
     parser.add_argument('--output_detailed_metrics', action='store_true', default=True, help='Output detailed metrics')
     
     
-    parser.add_argument('--n_top_genes', type=int, default=3000)
+    parser.add_argument('--n_top_genes', type=int)
     args = parser.parse_args()
     for k, v in vars(args).items():
         if v is not None:
             par[k] = v
+    par['n_top_genes'] = par.get('n_top_genes') or 3000
     # old flags used by the run_local.sh scripts, for components on the new API
     for old, new in dict(rna='input_train', rna_all='input_rna_all', atac='input_train_atac',
                          tf_all='input_tf_all', prediction='output').items():

@@ -1,52 +1,34 @@
-import os
 import sys
-import anndata as ad
-import numpy as np
-import pandas as pd
-import argparse
-
 
 ## VIASH START
 par = {
-    'prediction': f'resources/results/op/op.pearson_corr.pearson_corr.prediction.h5ad',
-    'evaluation_data': f'resources/grn_benchmark/evaluation_data/op_bulk.h5ad',
-    'layer': 'lognorm',
-    "max_n_links": 50000,
+    'input_prediction': 'resources/results/op/op.pearson_corr.pearson_corr.prediction.h5ad',
+    'input_solution': 'resources/grn_benchmark/evaluation_data/op_bulk.h5ad',
+    'input_tf_all': 'resources/grn_benchmark/prior/tf_all.csv',
+    'input_genesets': ['resources/grn_benchmark/prior/pathways/hallmark_2020.gmt', 'resources/grn_benchmark/prior/pathways/kegg_2021.gmt', 'resources/grn_benchmark/prior/pathways/reactome_2022.gmt', 'resources/grn_benchmark/prior/pathways/go_bp_2023.gmt', 'resources/grn_benchmark/prior/pathways/bioplanet_2019.gmt', 'resources/grn_benchmark/prior/pathways/wikipathways_2019.gmt'],
     'num_workers': 20,
-    'tf_all': 'resources/grn_benchmark/prior/tf_all.csv',    
-    'score': 'output/score.h5ad',
     'fdr_threshold': 0.05,
     'min_pathway_size': 5,
     'max_pathway_size': 500,
     'min_targets': 10,
-    'max_targets': 100,  # Top K edges by absolute weight
-    'ulm_baseline_method': 'zero_centered'
+    'max_targets': 100,
+    'ulm_baseline_method': 'zero_centered',
+    'output': 'output/score.h5ad',
 }
+meta = {'resources_dir': 'src/utils'}
 ## VIASH END
 
-run_local=False
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    run_local=True
-    meta = {
-    "resources_dir":'src/metrics/experimental/annotation/',
-    "util_dir": 'src/utils',
-    }
-    sys.path.append(meta["resources_dir"])
-    sys.path.append(meta["util_dir"])
-from helper import main as main_helper
-from util import format_save_score, parse_args
+sys.path.append(meta['resources_dir'])
+from helper import main
+from util import legacy_keys, parse_args, require, save_metric_score
 
-if run_local:
+par = legacy_keys(par)
+if len(sys.argv) > 1:  # local run scripts
     par = parse_args(par)
 
-if __name__ == "__main__":
-    print(par)
-    output = main_helper(par)
+if __name__ == '__main__':
+    require(par, 'tf_all')
+    require(par, 'input_genesets', 'geneset_hallmark_2020')
+    output = main(par)
     print(output)
-
-    dataset_id = ad.read_h5ad(par['evaluation_data'], backed='r').uns['dataset_id']
-    method_id = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction']).uns['method_id']
-    format_save_score(output, method_id, dataset_id, par['score'])
-    print(par['score'])
+    save_metric_score(output, par)

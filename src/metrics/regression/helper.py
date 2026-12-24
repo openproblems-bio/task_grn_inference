@@ -11,7 +11,7 @@ from sklearn.model_selection import GroupKFold, LeaveOneGroupOut
 from sklearn.linear_model import Ridge
 from sklearn.metrics import r2_score, mean_squared_error
 
-from util import verbose_print, verbose_tqdm, read_prediction, manage_layer
+from util import verbose_print, verbose_tqdm, read_prediction, manage_layer, read_adata
 
 
 SEED = 0xCAFE
@@ -338,7 +338,7 @@ def main(par: Dict[str, Any]) -> Tuple[pd.DataFrame, pd.DataFrame]:
     lightgbm.LGBMRegressor().set_params(random_state=random_state)
     
     # Load data
-    prturb_adata = ad.read_h5ad(par['evaluation_data'])
+    prturb_adata = read_adata(par['evaluation_data'])
     layer = manage_layer(prturb_adata, par)
     all_gene_names = prturb_adata.var.index.to_numpy()
     data = pd.read_csv(par['regulators_consensus'], dtype={'gene': str}, keep_default_na=False)

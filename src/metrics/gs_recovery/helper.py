@@ -10,10 +10,11 @@ from typing import Dict, List, Tuple, Set
 import sys
 import os
 import requests
+from pathlib import Path
 from multiprocessing import Pool, cpu_count
 from functools import partial
 
-from util import read_prediction, read_gmt
+from util import read_prediction, read_gmt, read_adata
 
 import decoupler as dc
 
@@ -802,11 +803,16 @@ def main(par: dict) -> pd.DataFrame:
         'geneset_wikipathways_2019': 'wikipathways_2019',
     }
     
-    for arg_name, geneset_name in geneset_mapping.items():
-        pathway_files[geneset_name] = par[arg_name]
+    if par.get('input_genesets'):
+        pathway_files = {Path(f).stem: f for f in par['input_genesets']}
+    else:
+        for arg_name, geneset_name in geneset_mapping.items():
+            pathway_files[geneset_name] = par[arg_name]
     
     par['pathway_files'] = pathway_files
-    evaluation_data = ad.read_h5ad(par['evaluation_data'], backed='r')
+    evaluation_data = read_adata(par['evaluation_data'], backed='r')
+    if 'normalized' in evaluation_data.layers:  # solution files have no X
+        evaluation_data.X = evaluation_data.layers['normalized']
     all_genes = set(evaluation_data.var_names.tolist())
     prediction = read_prediction(par)
     tf_all = np.loadtxt(par['tf_all'], dtype=str, delimiter=',', skiprows=1)

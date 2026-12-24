@@ -1,11 +1,35 @@
-__merge__: ../../api/legacy_comp_metric.yaml
+__merge__: ../../api/comp_metric.yaml
 
 name: sem
-namespace: "metrics"
+label: SEM
+summary: Predicts held-out perturbation effects with a linear structural equation model based on the GRN.
+description: |
+  Predicts held-out perturbation effects with a linear structural equation model based on the GRN.
+references:
+  doi: 10.1101/2025.02.25.640181
+links:
+  documentation: https://genernib-documentation.readthedocs.io/en/latest/
+  repository: https://github.com/openproblems-bio/task_grn_inference
 info:
-  label: SEM
-  summary: Structural equation based metric
-
+  preferred_normalization: log_cp10k
+  metrics:
+    - name: sem
+      label: SEM
+      summary: R2 of held-out perturbation effects.
+      description: |
+        R2 of held-out perturbation effects.
+      references:
+        doi: 10.1101/2025.02.25.640181
+      min: -.inf
+      max: .inf
+      maximize: true
+arguments:
+  - name: --n_top_genes
+    type: integer
+    default: 3000
+    description: Number of highly variable genes
+    info:
+      test_default: 1000
 resources:
   - type: python_script
     path: script.py
@@ -22,7 +46,7 @@ engines:
     setup:
       - type: python
         packages: []
-        
+  - type: native
 runners:
   - type: executable
   - type: nextflow

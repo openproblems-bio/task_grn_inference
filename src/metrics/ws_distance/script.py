@@ -1,38 +1,25 @@
-import pandas as pd
-import anndata as ad
 import sys
-import numpy as np
-import argparse
-import os
-
-
 
 ## VIASH START
 par = {
-    'layer': 'lognorm',
-    'prediction': f'resources/results/replogle/replogle.negative_control.negative_control.prediction.h5ad',
-    # 'evaluation_data_sc': f'resources/grn_benchmark/evaluation_data/replogle_sc.h5ad',
-    'ws_consensus': f'resources/grn_benchmark/prior/ws_consensus_replogle.csv',
-    'ws_distance_background': f'resources/grn_benchmark/prior/ws_distance_background_replogle.csv',
+    'input_prediction': 'resources/results/replogle/replogle.negative_control.negative_control.prediction.h5ad',
+    'input_solution': 'resources/grn_benchmark/evaluation_data/replogle_bulk.h5ad',
+    'input_ws_consensus': 'resources/grn_benchmark/prior/ws_consensus_replogle.csv',
+    'input_ws_background': 'resources/grn_benchmark/prior/ws_distance_background_replogle.csv',
+    'output': 'output/score.h5ad',
 }
+meta = {'resources_dir': 'src/utils'}
 ## VIASH END
-try:
-    sys.path.append(meta["resources_dir"])
-except:
-    meta = {
-        "resources_dir":'src/metrics/wasserstein/',
-        "util_dir":'src/utils'
-    }
-    sys.path.append(meta["resources_dir"])
-    sys.path.append(meta["util_dir"])
 
-from helper import main 
-from util import format_save_score, parse_args
+sys.path.append(meta['resources_dir'])
+from helper import main
+from util import legacy_keys, parse_args, require, save_metric_score
 
-par = parse_args(par)
+par = parse_args(legacy_keys(par))
 
 if __name__ == '__main__':
+    require(par, 'ws_consensus')
+    require(par, 'ws_distance_background')
     _, output = main(par)
-    method_id = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction']).uns['method_id']
-    dataset_id = ad.read_h5ad(par['evaluation_data'], backed='r').uns['dataset_id']
-    format_save_score(output, method_id, dataset_id, par['score'])
+    print(output)
+    save_metric_score(output, par)

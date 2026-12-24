@@ -7,7 +7,7 @@ import re
 import anndata as ad
 from scipy.stats import ttest_rel
 
-from util import read_prediction
+from util import read_prediction, read_adata
 
 def calculate_ulm_score(tf_mat, tf_grn, min_targets=3):
     """Calculate ULM score for a TF and its network using new dc.mt.ulm API.
@@ -56,7 +56,7 @@ def main(par):
     seed = par.get('seed', 42)
     np.random.seed(seed)
     
-    df_de = ad.read_h5ad(par['evaluation_data_de'])
+    df_de = read_adata(par['evaluation_data_de'])
     df_de = df_de.to_df()  
     net = read_prediction(par)
 

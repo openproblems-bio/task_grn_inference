@@ -6,7 +6,7 @@ set -e
 cd "$(git rev-parse --show-toplevel)"
 
 OUT=resources_test/task_grn_inference
-IN=$OUT/inputs  # subsets of the full data; also the inputs of the legacy-format metrics
+IN=$OUT/inputs  # subsets of the full data
 ENGINE=${ENGINE:-docker}
 run() { viash run src/$1/config.vsh.yaml --engine $ENGINE -- "${@:2}"; }
 
@@ -32,23 +32,19 @@ run data_processors/process_dataset --dataset_id norman --metric_ids 'regression
   --output_rna_all $OUT/norman/rna_all.anndata.zarr --output_solution_de $OUT/norman/solution_de.anndata.zarr \
   --output_solution_sc $OUT/norman/solution_sc.anndata.zarr --output_ws_background $OUT/norman/ws_background.csv
 
-# example prediction + regression consensus per dataset
+# example prediction + consensus per dataset
 for ds in op norman; do
   run methods/pearson_corr --input_train $OUT/$ds/train.anndata.zarr --input_tf_all $OUT/prior/tf_all.csv \
     --output $OUT/$ds/prediction.anndata.zarr
-  python src/metrics/regression/consensus/script.py --dataset $ds --evaluation_data $IN/$ds/evaluation.h5ad \
-    --predictions $OUT/$ds/prediction.anndata.zarr --regulators_consensus $OUT/$ds/regulators_consensus.csv
+  WS=()
+  [[ $ds == norman ]] && WS=(--output_ws_consensus $OUT/$ds/ws_consensus.csv)
+  run consensus --input_predictions $OUT/$ds/prediction.anndata.zarr --input_train $OUT/$ds/train.anndata.zarr \
+    --input_tf_all $OUT/prior/tf_all.csv --input_solution $OUT/$ds/solution.anndata.zarr \
+    --output_regulators_consensus $OUT/$ds/regulators_consensus.csv "${WS[@]}"
 done
 
-# ws consensus (norman); the script finds predictions by file name
-MODELS=$(mktemp -d -p temp)
-ln -s "$PWD/$OUT/norman/prediction.anndata.zarr" $MODELS/norman.pearson_corr.pearson_corr.prediction.anndata.zarr
-python src/metrics/ws_distance/consensus/script.py --dataset norman --models_dir $MODELS --models pearson_corr \
-  --evaluation_data_sc $IN/norman/evaluation_sc.h5ad --tf_all $OUT/prior/tf_all.csv --ws_consensus $OUT/norman/ws_consensus.csv
-rm -r $MODELS
-
 # example score
-run metrics/regression --prediction $OUT/op/prediction.anndata.zarr --evaluation_data $IN/op/evaluation.h5ad \
-  --regulators_consensus $OUT/op/regulators_consensus.csv --tf_all $OUT/prior/tf_all.csv --score $OUT/op/score.h5ad
+run metrics/regression --input_prediction $OUT/op/prediction.anndata.zarr --input_solution $OUT/op/solution.anndata.zarr \
+  --input_regulators_consensus $OUT/op/regulators_consensus.csv --input_tf_all $OUT/prior/tf_all.csv --output $OUT/op/score.h5ad
 
 [[ " $* " == *" --no-store "* ]] || python scripts/create_resources/store_test_resources.py $OUT

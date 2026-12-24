@@ -32,7 +32,7 @@ torch.cuda.manual_seed(seed)
 torch.cuda.manual_seed_all(seed)
 torch.use_deterministic_algorithms(True)
 
-from util import read_prediction, manage_layer
+from util import read_prediction, manage_layer, read_adata
 from config import DATASET_GROUPS
 from scipy.spatial.distance import cityblock
 
@@ -417,11 +417,11 @@ def evaluate(A, train_data_loader, test_data_loader, n_perturbations: int) -> Tu
 
 
 def main(par):
-    adata = ad.read_h5ad(par['evaluation_data'])
+    adata = read_adata(par['evaluation_data'])
     assert 'is_control' in adata.obs.columns, "'is_control' column is required in the dataset for perturbation evaluation"
     assert adata.obs['is_control'].sum() > 0, "'is_control' column must contain at least one True value for control samples"
     dataset_id = adata.uns['dataset_id']
-    method_id = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction']).uns['method_id']
+    method_id = read_adata(par['prediction']).uns['method_id']
     
     # Configure dataset-specific groups
     par['cv_groups'] = DATASET_GROUPS[dataset_id]['cv']

@@ -49,7 +49,7 @@ torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 
 
-from util import read_prediction, manage_layer, create_grn_baseline
+from util import read_prediction, manage_layer, create_grn_baseline, read_adata
 from config import DATASET_GROUPS
 
 
@@ -342,14 +342,14 @@ def evaluate_grn(
 
 
 def main(par):
-    dataset_id = ad.read_h5ad(par['evaluation_data'], backed='r').uns['dataset_id']
-    method_id = (ad.read_zarr if par['prediction'].endswith('.zarr') else ad.read_h5ad)(par['prediction']).uns['method_id']
+    dataset_id = read_adata(par['evaluation_data'], backed='r').uns['dataset_id']
+    method_id = read_adata(par['prediction']).uns['method_id']
 
     par['cv_groups'] = DATASET_GROUPS[dataset_id]['cv']
     par['match'] = DATASET_GROUPS[dataset_id]['match']
     par['loose_match'] = DATASET_GROUPS[dataset_id]['loose_match']
 
-    adata = ad.read_h5ad(par['evaluation_data'])
+    adata = read_adata(par['evaluation_data'])
     layer = manage_layer(adata, par)
     X = adata.layers[layer]
     gene_names = adata.var_names

@@ -7,7 +7,7 @@ from tqdm import tqdm
 import sys
 import os
 
-from util import read_prediction
+from util import read_prediction, read_adata
 
 
 # For reproducibility
@@ -16,7 +16,7 @@ np.random.seed(seed)
 
 def main_sub(par):
 
-    evaluation_data = ad.read_h5ad(par['evaluation_data'], backed='r')
+    evaluation_data = read_adata(par['evaluation_data'], backed='r')
     genes = evaluation_data.var_names.tolist()
     prediction = read_prediction(par)
     assert prediction.shape[0] > 0, 'No links found in the network'
